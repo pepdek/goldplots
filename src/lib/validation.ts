@@ -3,14 +3,18 @@ import { MESSAGE_MAX, NAME_MAX, type Edition } from '../config/site';
 import { findBanned } from './banned';
 import { addDays, isIsoDate } from './dates';
 import { isWinAnsi } from './winansi';
+import { occasionById, isDedication, type Dedication } from './occasions';
 
-export type Occasion = 'none' | 'fathers_day';
+/** An occasion id from COPY.occasions, or 'none'. */
+export type Occasion = string;
 
 export interface OrderInput {
   edition: Edition;
   recipientName: string;
   message: string;
   occasion: Occasion;
+  dedication: Dedication;
+  commemoratedDate: string; // YYYY-MM-DD or ''
   gift: boolean;
   recipientEmail: string;
   deliveryDate: string; // YYYY-MM-DD or ''
@@ -19,7 +23,7 @@ export interface OrderInput {
   paydirtWaitlist: boolean;
 }
 
-export type Field = 'edition' | 'recipient_name' | 'message' | 'recipient_email' | 'delivery_date' | 'paydirt' | 'form';
+export type Field = 'edition' | 'recipient_name' | 'message' | 'dedication' | 'commemorated_date' | 'recipient_email' | 'delivery_date' | 'paydirt' | 'form';
 
 export type ValidationResult =
   | { ok: true; data: OrderInput }
@@ -73,7 +77,17 @@ export function validateOrderInput(
     if (e) errors.message = e;
   }
 
-  const occasion: Occasion = cleanText(raw.occasion) === 'fathers_day' ? 'fathers_day' : 'none';
+  const occasionRaw = cleanText(raw.occasion);
+  const occasion: Occasion = occasionById(occasionRaw) ? occasionRaw : 'none';
+
+  const dedicationRaw = cleanText(raw.dedication) || 'presented';
+  if (!isDedication(dedicationRaw)) errors.dedication = COPY.errors.dedicationInvalid;
+  const dedication: Dedication = isDedication(dedicationRaw) ? dedicationRaw : 'presented';
+
+  const commemoratedDate = cleanText(raw.commemorated_date);
+  if (commemoratedDate && (!isIsoDate(commemoratedDate) || commemoratedDate < '1900-01-01' || commemoratedDate > addDays(opts.today, 3 * 366))) {
+    errors.commemorated_date = COPY.errors.commemoratedDateInvalid;
+  }
 
   const gift = on(raw.gift);
   let recipientEmail = '';
@@ -98,6 +112,8 @@ export function validateOrderInput(
       recipientName,
       message,
       occasion,
+      dedication,
+      commemoratedDate,
       gift,
       recipientEmail,
       deliveryDate,

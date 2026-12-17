@@ -53,7 +53,7 @@ const back = `/admin${Astro.url.search.replace(/([?&])msg=[^&]*/g, '$1').replace
                   <td>{o.created_at.replace('T', ' ').slice(0, 16)}</td>
                   <td>{o.edition}{o.paydirt ? ' + paydirt' : ''}<br /><span class="muted">{o.amount_total != null ? formatPrice(o.amount_total) : ''} {o.currency?.toUpperCase()}</span></td>
                   <td>{o.buyer_email}{o.dispatches_opt_in ? <><br /><span class="muted">dispatches ✓</span></> : null}</td>
-                  <td>{o.recipient_name}{o.message && <><br /><span class="muted">“{o.message}”</span></>}</td>
+                  <td><span class="muted">{o.dedication}</span> {o.recipient_name}{o.commemorated_date && <><br /><span class="muted">date: {o.commemorated_date}</span></>}{o.message && <><br /><span class="muted">“{o.message}”</span></>}<br /><span class="muted">{o.occasion}</span></td>
                   <td>{o.recipient_email ? <>{o.recipient_email}<br />{o.delivery_date} {o.delivery_sent_at ? '✓ sent' : '⏳ scheduled'}</> : '—'}</td>
                   <td>{o.email_sent_at ? `✓ ${o.email_sent_at.slice(0, 16).replace('T', ' ')}` : '✗ not sent'}</td>
                   <td>{o.edition === 'print' ? `${o.print_status ?? '—'}${o.print_ref ? ` (${o.print_ref})` : ''}` : '—'}</td>

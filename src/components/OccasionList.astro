@@ -1,0 +1,8 @@
+---
+import { OCCASIONS } from '../lib/occasions';
+interface Props { exclude?: string }
+const { exclude } = Astro.props;
+---
+<ul class="occasions">
+  {OCCASIONS.filter((o) => o.id !== exclude).map((o) => <li><a href={`/gifts/${o.slug}`}>{o.name}</a></li>)}
+</ul>

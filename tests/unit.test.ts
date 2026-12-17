@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { markerFor, pointInAny, polygonsFrom, isPlaceholderOutline } from '../src/lib/marker';
-import { fathersDay, nextFathersDay, todayPacific, isIsoDate, issuedDate } from '../src/lib/dates';
+import { fathersDay, nextFathersDay, todayPacific, isIsoDate, issuedDate, mothersDay, deliveryDateFor } from '../src/lib/dates';
+import { OCCASIONS, occasionBySlug, dedicationLabel } from '../src/lib/occasions';
 import { validateOrderInput, validateWaitlist } from '../src/lib/validation';
 import { signDownload, verifyDownload, shareKey, verifyShareKey, checkBasicAuth } from '../src/lib/signing';
 import { COPY } from '../src/content/copy';
@@ -51,6 +52,28 @@ describe('dates', () => {
     expect(nextFathersDay('2027-06-20')).toBe('2027-06-20');
     expect(nextFathersDay('2027-06-21')).toBe('2028-06-18');
   });
+  it("computes Mother's Day and occasion delivery dates", () => {
+    expect(mothersDay(2027)).toBe('2027-05-09');
+    expect(mothersDay(2026)).toBe('2026-05-10');
+    expect(deliveryDateFor('christmas', '2026-12-16')).toBe('2026-12-25');
+    expect(deliveryDateFor('christmas', '2026-12-26')).toBe('2027-12-25');
+    expect(deliveryDateFor('valentines', '2026-12-16')).toBe('2027-02-14');
+    expect(deliveryDateFor('mothers_day', '2026-12-16')).toBe('2027-05-09');
+    expect(deliveryDateFor('fathers_day', '2026-12-16')).toBe('2027-06-20');
+    expect(deliveryDateFor('today', '2026-12-16')).toBe('2026-12-16');
+  });
+  it('defines unique occasion ids and slugs with valid presets', () => {
+    expect(new Set(OCCASIONS.map((o) => o.id)).size).toBe(OCCASIONS.length);
+    expect(new Set(OCCASIONS.map((o) => o.slug)).size).toBe(OCCASIONS.length);
+    for (const o of OCCASIONS) {
+      expect(['presented', 'honor', 'memory']).toContain(o.dedication);
+      expect(o.message.length).toBeLessThanOrEqual(280);
+      expect(o.slug).toMatch(/^[a-z-]+$/);
+    }
+    expect(occasionBySlug('in-memory')!.dedication).toBe('memory');
+    expect(dedicationLabel('memory')).toBe('In memory of');
+    expect(dedicationLabel('bogus')).toBe('Presented to');
+  });
   it('uses Pacific time for "today"', () => {
     expect(todayPacific(new Date('2026-12-17T07:59:00Z'))).toBe('2026-12-16');
     expect(todayPacific(new Date('2026-12-17T08:00:00Z'))).toBe('2026-12-17');
@@ -92,6 +115,18 @@ describe('order validation', () => {
     const r = validateOrderInput({ ...g, delivery_date: '' }, opts);
     expect(r.ok && r.data.deliveryDate).toBe('2026-12-16');
     expect(validateOrderInput({ ...g, recipient_email: 'nope' }, opts).ok).toBe(false);
+  });
+  it('validates occasion, dedication and the commemorated date', () => {
+    const r = validateOrderInput({ ...ok, occasion: 'memorial', dedication: 'memory', commemorated_date: '1941-05-09' }, opts);
+    expect(r.ok && [r.data.occasion, r.data.dedication, r.data.commemoratedDate]).toEqual(['memorial', 'memory', '1941-05-09']);
+    const unknown = validateOrderInput({ ...ok, occasion: 'coronation' }, opts);
+    expect(unknown.ok && unknown.data.occasion).toBe('none');
+    expect(validateOrderInput({ ...ok, dedication: 'owner' }, opts).ok).toBe(false);
+    expect(validateOrderInput({ ...ok, commemorated_date: '1899-12-31' }, opts).ok).toBe(false);
+    expect(validateOrderInput({ ...ok, commemorated_date: '2031-01-01' }, opts).ok).toBe(false);
+    expect(validateOrderInput({ ...ok, commemorated_date: '2027-02-30' }, opts).ok).toBe(false);
+    const none = validateOrderInput(ok, opts);
+    expect(none.ok && [none.data.dedication, none.data.commemoratedDate]).toEqual(['presented', '']);
   });
   it('blocks print without shipping configured and paydirt while disabled', () => {
     expect(validateOrderInput({ ...ok, edition: 'print' }, { ...opts, printAvailable: false }).ok).toBe(false);

@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import BuyButtons from '../components/BuyButtons.astro';
+import Certificate from '../components/Certificate.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import OccasionList from '../components/OccasionList.astro';
 import Disclaimer from '../components/disclaimer/Disclaimer.astro';
 import { COPY } from '../content/copy';
 const m = COPY.meta.pages.home;
@@ -13,6 +16,13 @@ const h = COPY.home;
     <p class="lede">{h.lede}</p>
     <BuyButtons />
     <p class="muted small">{h.priceNote}</p>
+    <TrustStrip />
+  </section>
+
+  <section aria-labelledby="sample">
+    <h2 id="sample">{COPY.sample.heading}</h2>
+    <Certificate sample name={COPY.sample.name} message={COPY.sample.message} date={COPY.sample.date} />
+    <p class="small muted" style="text-align:center">{COPY.sample.note}</p>
   </section>
 
   <section aria-labelledby="story">
@@ -33,6 +43,12 @@ const h = COPY.home;
     <h2 id="what">{h.whatHeading}</h2>
     <ul class="checklist prose">{h.what.map((w) => <li>{w}</li>)}</ul>
     <p><a href="/how-it-works">{COPY.nav.howItWorks}</a> · <a href="/faq">{COPY.cta.readFaq}</a></p>
+  </section>
+
+  <section aria-labelledby="occasions">
+    <h2 id="occasions">{h.occasionsHeading}</h2>
+    <OccasionList />
+    <p class="small"><a href="/find">{h.findLink}</a></p>
   </section>
 
   <Disclaimer />

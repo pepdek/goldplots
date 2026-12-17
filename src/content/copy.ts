@@ -66,6 +66,8 @@ export const COPY = {
         description: `A commemorative certificate from ${BRAND}, tied to a real, working Klondike placer claim group.`,
       },
       notFound: { title: `Not found — ${BRAND}`, description: 'This page could not be found.' },
+      find: { title: `Find a certificate — ${BRAND}`, description: 'Look up a commemorative certificate by its number.' },
+      occasion: { title: `{name} gift — ${BRAND}`, description: '{lede}' },
     },
   },
 
@@ -78,6 +80,7 @@ export const COPY = {
     faq: 'FAQ',
     product: 'The certificate',
     story: 'The story',
+    find: 'Find a certificate',
     menu: 'Menu',
   },
 
@@ -132,6 +135,8 @@ export const COPY = {
       'Season dispatches by email while the Claim Holder operates the claims, if you opt in.',
     ],
     priceNote: `Digital ${digital}. Print ${print} plus shipping. ${refundLine}`,
+    occasionsHeading: 'Popular occasions',
+    findLink: 'Have a certificate number? Find it.',
   },
 
   story: {
@@ -186,6 +191,10 @@ export const COPY = {
       'You always get a copy of the confirmation and the download link.',
       'The print edition ships to the address you enter at checkout.',
     ],
+    occasionsHeading: 'Gifts by occasion',
+    lastMinuteHeading: 'Last-minute gift?',
+    lastMinuteBody: 'The digital edition is emailed within minutes of payment. Print it at home and give it today.',
+    scheduledFor: 'Or add their email at checkout and we’ll send it on {date}.',
     fathersDayHeading: 'Father’s Day',
     fathersDayBody: 'Pick the Father’s Day preset at checkout. It fills in a message you can edit and sets delivery for Father’s Day morning ({date}).',
     fathersDayCta: 'Start a Father’s Day gift',
@@ -206,6 +215,84 @@ export const COPY = {
     paydirtComingSoon: 'Coming soon.',
   },
 
+
+  /** Wording printed above the recipient's name. */
+  dedications: {
+    presented: 'Presented to',
+    honor: 'In honor of',
+    memory: 'In memory of',
+  },
+
+  /** Gift occasions: landing pages at /gifts/{slug} and presets at checkout. */
+  occasions: [
+    { id: 'birthday', slug: 'birthday', name: 'Birthday', h1: 'A birthday gift with a story', lede: 'A numbered Klondike keepsake with their name, your message and the date that matters.', message: 'Happy birthday. Here’s a little Klondike history, just for you.', dedication: 'presented', date: 'today', gift: true },
+    { id: 'christmas', slug: 'christmas', name: 'Christmas', h1: 'A Christmas gift from the Klondike', lede: 'Schedule it for Christmas morning, or print the PDF and wrap it.', message: 'Merry Christmas. A little Klondike history for under the tree.', dedication: 'presented', date: 'christmas', gift: true },
+    { id: 'fathers_day', slug: 'fathers-day', name: 'Father’s Day', h1: 'A Father’s Day gift with a story', lede: 'For the dad who has everything: a numbered keepsake tied to a real, working claim group.', message: 'Happy Father’s Day. Here’s a little Klondike history, just for you.', dedication: 'presented', date: 'fathers_day', gift: true },
+    { id: 'mothers_day', slug: 'mothers-day', name: 'Mother’s Day', h1: 'A Mother’s Day gift with a story', lede: 'A numbered Klondike keepsake, delivered by email on Mother’s Day morning.', message: 'Happy Mother’s Day. Here’s a little Klondike history, just for you.', dedication: 'presented', date: 'mothers_day', gift: true },
+    { id: 'anniversary', slug: 'anniversary', name: 'Anniversary', h1: 'An anniversary keepsake', lede: 'Put your date on it. A numbered certificate with both your words and your day.', message: 'Happy anniversary. Here’s to the years behind us and the adventures ahead.', dedication: 'presented', date: 'today', gift: true },
+    { id: 'valentines', slug: 'valentines-day', name: 'Valentine’s Day', h1: 'A Valentine’s gift with a story', lede: 'Something different from flowers: a numbered Klondike keepsake with your message on it.', message: 'Happy Valentine’s Day, with love.', dedication: 'presented', date: 'valentines', gift: true },
+    { id: 'graduation', slug: 'graduation', name: 'Graduation', h1: 'A graduation keepsake', lede: 'Mark the day with a numbered certificate and a message for the road ahead.', message: 'Congratulations, graduate. Here’s to the next adventure.', dedication: 'honor', date: 'today', gift: true },
+    { id: 'retirement', slug: 'retirement', name: 'Retirement', h1: 'A retirement keepsake', lede: 'For someone who has earned a good story. A numbered certificate with their name and your thanks.', message: 'Happy retirement. Time for new adventures.', dedication: 'honor', date: 'today', gift: true },
+    { id: 'memorial', slug: 'in-memory', name: 'In memory', h1: 'In memory of someone', lede: 'A quiet keepsake that reads “In memory of”, with their name, a date and your words.', message: 'Remembered always.', dedication: 'memory', date: 'today', gift: false },
+    { id: 'just_because', slug: 'just-because', name: 'Just because', h1: 'A gift for no reason at all', lede: 'A numbered Klondike keepsake and a story to tell, for anyone, any day.', message: '', dedication: 'presented', date: 'today', gift: true },
+  ],
+
+  sample: {
+    label: 'Sample',
+    heading: 'What the certificate looks like',
+    name: 'Sam Rivera',
+    message: 'Here’s a little Klondike history, just for you.',
+    date: '2027-06-20',
+    numberPending: 'No. assigned at purchase',
+    note: 'The PDF is letter size and prints at home. The required disclaimer is printed at the bottom of every certificate.',
+  },
+
+  trust: {
+    label: 'Buying with confidence',
+    items: [
+      'Secure checkout by Stripe',
+      `${REFUND_DAYS}-day refund, no questions asked`,
+      'PDF emailed within minutes of payment',
+    ],
+  },
+
+  compare: {
+    heading: 'Compare editions',
+    feature: 'Included',
+    yes: 'Yes',
+    no: '—',
+    rows: [
+      { label: 'Numbered certificate (PDF)', digital: true, print: true },
+      { label: 'Printed certificate, mailed', digital: false, print: true },
+      { label: 'Recipient’s name, your message and a date', digital: true, print: true },
+      { label: '“Presented to”, “In honor of” or “In memory of”', digital: true, print: true },
+      { label: 'Commemorative marker on a map of the claim area', digital: true, print: true },
+      { label: 'Story page', digital: true, print: true },
+      { label: 'Gift email on the date you choose', digital: true, print: true },
+      { label: 'Season dispatches by email (opt-in)', digital: true, print: true },
+    ],
+    price: 'Price',
+  },
+
+  find: {
+    h1: 'Find a certificate',
+    lede: 'Enter a certificate number to see its page and commemorative marker.',
+    label: 'Certificate number',
+    hint: 'For example 128 or 000128.',
+    submit: 'Find it',
+    invalid: 'Please enter a certificate number.',
+  },
+
+  share: {
+    button: 'Share this certificate',
+    copied: 'Link copied.',
+    privateNote: 'Anyone with this link sees the name and message.',
+  },
+
+  stickyBar: {
+    from: 'From {price}',
+  },
+
   checkout: {
     h1: 'Personalize your certificate',
     closedHeading: 'Sales are not open yet',
@@ -218,8 +305,12 @@ export const COPY = {
     messageHint: `Up to ${MESSAGE_MAX} characters. Printed on the certificate.`,
     occasion: 'Occasion',
     occasionNone: 'No occasion',
-    occasionFathersDay: 'Father’s Day',
-    fathersDayMessage: 'Happy Father’s Day. Here’s a little Klondike history, just for you.',
+    dedicationLegend: 'Wording above the name',
+    commemoratedDate: 'Date to remember (optional)',
+    commemoratedDateHint: 'Printed on the certificate. A birthday, wedding day, graduation or any day that matters.',
+    previewHeading: 'Preview',
+    previewNote: 'Updates as you type. Your certificate number is assigned when you pay.',
+    lastMinute: 'Last-minute? The digital edition is emailed within minutes, ready to print.',
     giftLegend: 'Gift delivery (optional)',
     giftToggle: 'This is a gift. Email it to the recipient.',
     recipientEmail: 'Recipient’s email',
@@ -272,6 +363,11 @@ export const COPY = {
       { q: 'Can I print the digital edition?', a: 'Yes. It is a letter-size PDF.' },
       { q: 'How much is shipping for the print edition?', a: 'Shipping cost is shown at checkout before you pay.' },
       { q: 'What is your refund policy?', a: `${refundLine} Within ${REFUND_DAYS} days of purchase, contact us for a full refund.` },
+      { q: 'Is the claim group real?', a: `Yes. It is ${claimLine}, held by ${CLAIM.holderLegalName}. The certificate is a commemorative keepsake about it.` },
+      { q: 'Can I give it in memory of someone?', a: 'Yes. Choose “In memory of” at checkout and the certificate reads that way, with their name, an optional date and your words.' },
+      { q: 'Can I put a date on the certificate?', a: 'Yes. Add a date to remember, such as a birthday or wedding day, and it is printed under the name.' },
+      { q: 'I need a gift today. Is that possible?', a: 'Yes. The digital edition is emailed within minutes of payment, ready to print at home.' },
+      { q: 'How do I find a certificate later?', a: 'Use the “Find a certificate” page with its number, or the link in the email. The name and message show only through the email link.' },
       { q: 'Is the Paydirt add-on available?', a: 'Not yet. You can join the waitlist for it.' },
       { q: 'Is this connected to a TV show?', a: `No. ${BRAND} is not affiliated with or endorsed by any TV show or network.` },
       { q: 'Who sells the certificates?', a: `${SELLER.legalName}. The claims are held by ${CLAIM.holderLegalName}.` },
@@ -343,7 +439,6 @@ export const COPY = {
     h1: 'Commemorative Certificate',
     numberLabel: 'No. {number}',
     issued: 'Issued {date}',
-    presentedTo: 'Presented to',
     privateNote: 'The recipient’s name and message are visible only through the private link in the certificate email.',
     mapHeading: 'Commemorative marker',
     learnMore: 'What is this?',
@@ -371,7 +466,7 @@ export const COPY = {
     brand: 'GOLDPLOTS',
     title: 'Commemorative Certificate',
     number: 'No. {number}',
-    presentedTo: 'Presented to',
+    commemoratedDate: '{date}',
     commemorating: `Commemorating the Klondike and a real, working placer claim group on ${CLAIM.creek}, near Dawson City, Yukon.`,
     marker: 'Commemorative marker (illustrative, not a surveyed parcel): {url}',
     issued: 'Issued {date}',
@@ -422,6 +517,8 @@ export const COPY = {
     editionInvalid: 'Please choose an edition.',
     printUnavailable: 'The print edition isn’t available yet. Please choose digital.',
     paydirtUnavailable: 'The Paydirt add-on isn’t available yet.',
+    dedicationInvalid: 'Please choose the wording above the name.',
+    commemoratedDateInvalid: 'Please choose a date between 1900 and three years from now.',
     linkExpired: 'This download link has expired. Email us for a fresh one.',
   },
 

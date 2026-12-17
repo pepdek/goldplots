@@ -19,7 +19,10 @@ Placeholders look like `[IN CAPITALS]`. The site must not launch while any remai
 10. **Gift messages (user text).** Buyers write names and messages printed on certificates. The site blocks banned terms and TV-show names in these fields; confirm this is sufficient.
 11. **Paydirt add-on.** Built behind PAYDIRT_ENABLED (off). No product details exist yet. Selling material from a placer claim raises separate questions (Placer Mining Act, export, implied gold content, consumer expectations). Needs its own review before the flag is turned on.
 12. **Acreage.** The Claim page states "about 550 acres" as a fact about the claim group. Confirm this does not read as an offer of area to buyers alongside the brand name.
-13. **TV shows.** The site states it is not affiliated with any TV show or network, without naming any. Confirm the banned-brands list (section 11) is sufficient.
+13. **Memorial use.** Certificates can read "In memory of" with a date. Confirm the memorial landing page (/gifts/in-memory) and wording are appropriate.
+14. **Service promises.** New copy states "PDF emailed within minutes of payment" and "Secure checkout by Stripe". Both are true by design (the webhook sends the email immediately), but delays at Stripe or the email provider are possible. Confirm the wording.
+15. **"Is the claim group real? Yes."** The FAQ answers this directly from the facts supplied. Confirm the Claim Holder agrees to this description.
+16. **TV shows. The site states it is not affiliated with any TV show or network, without naming any. Confirm the banned-brands list (section 11) is sufficient.
 
 ## 2. Required disclaimer (verbatim)
 
@@ -193,6 +196,10 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.meta.pages.certificate.description` | A commemorative certificate from GoldPlots, tied to a real, working Klondike placer claim group. |
 | `COPY.meta.pages.notFound.title` | Not found — GoldPlots |
 | `COPY.meta.pages.notFound.description` | This page could not be found. |
+| `COPY.meta.pages.find.title` | Find a certificate — GoldPlots |
+| `COPY.meta.pages.find.description` | Look up a commemorative certificate by its number. |
+| `COPY.meta.pages.occasion.title` | {name} gift — GoldPlots |
+| `COPY.meta.pages.occasion.description` | {lede} |
 | `COPY.nav.skip` | Skip to main content |
 | `COPY.nav.home` | Home |
 | `COPY.nav.howItWorks` | How it works |
@@ -201,6 +208,7 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.nav.faq` | FAQ |
 | `COPY.nav.product` | The certificate |
 | `COPY.nav.story` | The story |
+| `COPY.nav.find` | Find a certificate |
 | `COPY.nav.menu` | Menu |
 | `COPY.footer.terms` | Terms of Sale |
 | `COPY.footer.privacy` | Privacy |
@@ -236,6 +244,8 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.home.what[2]` | A story page about the Klondike and the claim group. |
 | `COPY.home.what[3]` | Season dispatches by email while the Claim Holder operates the claims, if you opt in. |
 | `COPY.home.priceNote` | Digital $29. Print $49 plus shipping. 60-day refund, no questions asked. |
+| `COPY.home.occasionsHeading` | Popular occasions |
+| `COPY.home.findLink` | Have a certificate number? Find it. |
 | `COPY.story.h1` | The story |
 | `COPY.story.lede` | Three moments in the Klondike, and where this keepsake fits. |
 | `COPY.story.closing` | The certificate commemorates that history and a claim group still being worked today. It is a keepsake: a story to tell, not a piece of the ground. |
@@ -280,6 +290,10 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.gifts.points[1]` | Add the recipient’s email and a delivery date, or leave it blank and give it yourself. |
 | `COPY.gifts.points[2]` | You always get a copy of the confirmation and the download link. |
 | `COPY.gifts.points[3]` | The print edition ships to the address you enter at checkout. |
+| `COPY.gifts.occasionsHeading` | Gifts by occasion |
+| `COPY.gifts.lastMinuteHeading` | Last-minute gift? |
+| `COPY.gifts.lastMinuteBody` | The digital edition is emailed within minutes of payment. Print it at home and give it today. |
+| `COPY.gifts.scheduledFor` | Or add their email at checkout and we’ll send it on {date}. |
 | `COPY.gifts.fathersDayHeading` | Father’s Day |
 | `COPY.gifts.fathersDayBody` | Pick the Father’s Day preset at checkout. It fills in a message you can edit and sets delivery for Father’s Day morning ({date}). |
 | `COPY.gifts.fathersDayCta` | Start a Father’s Day gift |
@@ -297,6 +311,123 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.product.refund` | 60-day refund, no questions asked. Within 60 days of purchase, ask for a refund for any reason. |
 | `COPY.product.paydirtHeading` | Paydirt add-on |
 | `COPY.product.paydirtComingSoon` | Coming soon. |
+| `COPY.dedications.presented` | Presented to |
+| `COPY.dedications.honor` | In honor of |
+| `COPY.dedications.memory` | In memory of |
+| `COPY.occasions[0].id` | birthday |
+| `COPY.occasions[0].slug` | birthday |
+| `COPY.occasions[0].name` | Birthday |
+| `COPY.occasions[0].h1` | A birthday gift with a story |
+| `COPY.occasions[0].lede` | A numbered Klondike keepsake with their name, your message and the date that matters. |
+| `COPY.occasions[0].message` | Happy birthday. Here’s a little Klondike history, just for you. |
+| `COPY.occasions[0].dedication` | presented |
+| `COPY.occasions[0].date` | today |
+| `COPY.occasions[1].id` | christmas |
+| `COPY.occasions[1].slug` | christmas |
+| `COPY.occasions[1].name` | Christmas |
+| `COPY.occasions[1].h1` | A Christmas gift from the Klondike |
+| `COPY.occasions[1].lede` | Schedule it for Christmas morning, or print the PDF and wrap it. |
+| `COPY.occasions[1].message` | Merry Christmas. A little Klondike history for under the tree. |
+| `COPY.occasions[1].dedication` | presented |
+| `COPY.occasions[1].date` | christmas |
+| `COPY.occasions[2].id` | fathers_day |
+| `COPY.occasions[2].slug` | fathers-day |
+| `COPY.occasions[2].name` | Father’s Day |
+| `COPY.occasions[2].h1` | A Father’s Day gift with a story |
+| `COPY.occasions[2].lede` | For the dad who has everything: a numbered keepsake tied to a real, working claim group. |
+| `COPY.occasions[2].message` | Happy Father’s Day. Here’s a little Klondike history, just for you. |
+| `COPY.occasions[2].dedication` | presented |
+| `COPY.occasions[2].date` | fathers_day |
+| `COPY.occasions[3].id` | mothers_day |
+| `COPY.occasions[3].slug` | mothers-day |
+| `COPY.occasions[3].name` | Mother’s Day |
+| `COPY.occasions[3].h1` | A Mother’s Day gift with a story |
+| `COPY.occasions[3].lede` | A numbered Klondike keepsake, delivered by email on Mother’s Day morning. |
+| `COPY.occasions[3].message` | Happy Mother’s Day. Here’s a little Klondike history, just for you. |
+| `COPY.occasions[3].dedication` | presented |
+| `COPY.occasions[3].date` | mothers_day |
+| `COPY.occasions[4].id` | anniversary |
+| `COPY.occasions[4].slug` | anniversary |
+| `COPY.occasions[4].name` | Anniversary |
+| `COPY.occasions[4].h1` | An anniversary keepsake |
+| `COPY.occasions[4].lede` | Put your date on it. A numbered certificate with both your words and your day. |
+| `COPY.occasions[4].message` | Happy anniversary. Here’s to the years behind us and the adventures ahead. |
+| `COPY.occasions[4].dedication` | presented |
+| `COPY.occasions[4].date` | today |
+| `COPY.occasions[5].id` | valentines |
+| `COPY.occasions[5].slug` | valentines-day |
+| `COPY.occasions[5].name` | Valentine’s Day |
+| `COPY.occasions[5].h1` | A Valentine’s gift with a story |
+| `COPY.occasions[5].lede` | Something different from flowers: a numbered Klondike keepsake with your message on it. |
+| `COPY.occasions[5].message` | Happy Valentine’s Day, with love. |
+| `COPY.occasions[5].dedication` | presented |
+| `COPY.occasions[5].date` | valentines |
+| `COPY.occasions[6].id` | graduation |
+| `COPY.occasions[6].slug` | graduation |
+| `COPY.occasions[6].name` | Graduation |
+| `COPY.occasions[6].h1` | A graduation keepsake |
+| `COPY.occasions[6].lede` | Mark the day with a numbered certificate and a message for the road ahead. |
+| `COPY.occasions[6].message` | Congratulations, graduate. Here’s to the next adventure. |
+| `COPY.occasions[6].dedication` | honor |
+| `COPY.occasions[6].date` | today |
+| `COPY.occasions[7].id` | retirement |
+| `COPY.occasions[7].slug` | retirement |
+| `COPY.occasions[7].name` | Retirement |
+| `COPY.occasions[7].h1` | A retirement keepsake |
+| `COPY.occasions[7].lede` | For someone who has earned a good story. A numbered certificate with their name and your thanks. |
+| `COPY.occasions[7].message` | Happy retirement. Time for new adventures. |
+| `COPY.occasions[7].dedication` | honor |
+| `COPY.occasions[7].date` | today |
+| `COPY.occasions[8].id` | memorial |
+| `COPY.occasions[8].slug` | in-memory |
+| `COPY.occasions[8].name` | In memory |
+| `COPY.occasions[8].h1` | In memory of someone |
+| `COPY.occasions[8].lede` | A quiet keepsake that reads “In memory of”, with their name, a date and your words. |
+| `COPY.occasions[8].message` | Remembered always. |
+| `COPY.occasions[8].dedication` | memory |
+| `COPY.occasions[8].date` | today |
+| `COPY.occasions[9].id` | just_because |
+| `COPY.occasions[9].slug` | just-because |
+| `COPY.occasions[9].name` | Just because |
+| `COPY.occasions[9].h1` | A gift for no reason at all |
+| `COPY.occasions[9].lede` | A numbered Klondike keepsake and a story to tell, for anyone, any day. |
+| `COPY.occasions[9].message` |  |
+| `COPY.occasions[9].dedication` | presented |
+| `COPY.occasions[9].date` | today |
+| `COPY.sample.label` | Sample |
+| `COPY.sample.heading` | What the certificate looks like |
+| `COPY.sample.name` | Sam Rivera |
+| `COPY.sample.message` | Here’s a little Klondike history, just for you. |
+| `COPY.sample.date` | 2027-06-20 |
+| `COPY.sample.numberPending` | No. assigned at purchase |
+| `COPY.sample.note` | The PDF is letter size and prints at home. The required disclaimer is printed at the bottom of every certificate. |
+| `COPY.trust.label` | Buying with confidence |
+| `COPY.trust.items[0]` | Secure checkout by Stripe |
+| `COPY.trust.items[1]` | 60-day refund, no questions asked |
+| `COPY.trust.items[2]` | PDF emailed within minutes of payment |
+| `COPY.compare.heading` | Compare editions |
+| `COPY.compare.feature` | Included |
+| `COPY.compare.yes` | Yes |
+| `COPY.compare.no` | — |
+| `COPY.compare.rows[0].label` | Numbered certificate (PDF) |
+| `COPY.compare.rows[1].label` | Printed certificate, mailed |
+| `COPY.compare.rows[2].label` | Recipient’s name, your message and a date |
+| `COPY.compare.rows[3].label` | “Presented to”, “In honor of” or “In memory of” |
+| `COPY.compare.rows[4].label` | Commemorative marker on a map of the claim area |
+| `COPY.compare.rows[5].label` | Story page |
+| `COPY.compare.rows[6].label` | Gift email on the date you choose |
+| `COPY.compare.rows[7].label` | Season dispatches by email (opt-in) |
+| `COPY.compare.price` | Price |
+| `COPY.find.h1` | Find a certificate |
+| `COPY.find.lede` | Enter a certificate number to see its page and commemorative marker. |
+| `COPY.find.label` | Certificate number |
+| `COPY.find.hint` | For example 128 or 000128. |
+| `COPY.find.submit` | Find it |
+| `COPY.find.invalid` | Please enter a certificate number. |
+| `COPY.share.button` | Share this certificate |
+| `COPY.share.copied` | Link copied. |
+| `COPY.share.privateNote` | Anyone with this link sees the name and message. |
+| `COPY.stickyBar.from` | From {price} |
 | `COPY.checkout.h1` | Personalize your certificate |
 | `COPY.checkout.closedHeading` | Sales are not open yet |
 | `COPY.checkout.closedBody` | Join the waitlist and we’ll email you when they are. |
@@ -308,8 +439,12 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.checkout.messageHint` | Up to 280 characters. Printed on the certificate. |
 | `COPY.checkout.occasion` | Occasion |
 | `COPY.checkout.occasionNone` | No occasion |
-| `COPY.checkout.occasionFathersDay` | Father’s Day |
-| `COPY.checkout.fathersDayMessage` | Happy Father’s Day. Here’s a little Klondike history, just for you. |
+| `COPY.checkout.dedicationLegend` | Wording above the name |
+| `COPY.checkout.commemoratedDate` | Date to remember (optional) |
+| `COPY.checkout.commemoratedDateHint` | Printed on the certificate. A birthday, wedding day, graduation or any day that matters. |
+| `COPY.checkout.previewHeading` | Preview |
+| `COPY.checkout.previewNote` | Updates as you type. Your certificate number is assigned when you pay. |
+| `COPY.checkout.lastMinute` | Last-minute? The digital edition is emailed within minutes, ready to print. |
 | `COPY.checkout.giftLegend` | Gift delivery (optional) |
 | `COPY.checkout.giftToggle` | This is a gift. Email it to the recipient. |
 | `COPY.checkout.recipientEmail` | Recipient’s email |
@@ -364,12 +499,22 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.faq.items[6].a` | Shipping cost is shown at checkout before you pay. |
 | `COPY.faq.items[7].q` | What is your refund policy? |
 | `COPY.faq.items[7].a` | 60-day refund, no questions asked. Within 60 days of purchase, contact us for a full refund. |
-| `COPY.faq.items[8].q` | Is the Paydirt add-on available? |
-| `COPY.faq.items[8].a` | Not yet. You can join the waitlist for it. |
-| `COPY.faq.items[9].q` | Is this connected to a TV show? |
-| `COPY.faq.items[9].a` | No. GoldPlots is not affiliated with or endorsed by any TV show or network. |
-| `COPY.faq.items[10].q` | Who sells the certificates? |
-| `COPY.faq.items[10].a` | [SELLER LEGAL NAME]. The claims are held by [CLAIM HOLDER LEGAL NAME]. |
+| `COPY.faq.items[8].q` | Is the claim group real? |
+| `COPY.faq.items[8].a` | Yes. It is 34 grouped placer claims, about 550 acres, on Last Chance Creek, about 25 minutes by road from Dawson City, Yukon, held by [CLAIM HOLDER LEGAL NAME]. The certificate is a commemorative keepsake about it. |
+| `COPY.faq.items[9].q` | Can I give it in memory of someone? |
+| `COPY.faq.items[9].a` | Yes. Choose “In memory of” at checkout and the certificate reads that way, with their name, an optional date and your words. |
+| `COPY.faq.items[10].q` | Can I put a date on the certificate? |
+| `COPY.faq.items[10].a` | Yes. Add a date to remember, such as a birthday or wedding day, and it is printed under the name. |
+| `COPY.faq.items[11].q` | I need a gift today. Is that possible? |
+| `COPY.faq.items[11].a` | Yes. The digital edition is emailed within minutes of payment, ready to print at home. |
+| `COPY.faq.items[12].q` | How do I find a certificate later? |
+| `COPY.faq.items[12].a` | Use the “Find a certificate” page with its number, or the link in the email. The name and message show only through the email link. |
+| `COPY.faq.items[13].q` | Is the Paydirt add-on available? |
+| `COPY.faq.items[13].a` | Not yet. You can join the waitlist for it. |
+| `COPY.faq.items[14].q` | Is this connected to a TV show? |
+| `COPY.faq.items[14].a` | No. GoldPlots is not affiliated with or endorsed by any TV show or network. |
+| `COPY.faq.items[15].q` | Who sells the certificates? |
+| `COPY.faq.items[15].a` | [SELLER LEGAL NAME]. The claims are held by [CLAIM HOLDER LEGAL NAME]. |
 | `COPY.terms.h1` | Terms of Sale |
 | `COPY.terms.updated` | Last updated: [TERMS EFFECTIVE DATE] |
 | `COPY.terms.counselNote` | [COUNSEL TO REVIEW AND COMPLETE ALL TERMS BEFORE LAUNCH] |
@@ -424,7 +569,6 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.certificatePage.h1` | Commemorative Certificate |
 | `COPY.certificatePage.numberLabel` | No. {number} |
 | `COPY.certificatePage.issued` | Issued {date} |
-| `COPY.certificatePage.presentedTo` | Presented to |
 | `COPY.certificatePage.privateNote` | The recipient’s name and message are visible only through the private link in the certificate email. |
 | `COPY.certificatePage.mapHeading` | Commemorative marker |
 | `COPY.certificatePage.learnMore` | What is this? |
@@ -443,7 +587,7 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.pdf.brand` | GOLDPLOTS |
 | `COPY.pdf.title` | Commemorative Certificate |
 | `COPY.pdf.number` | No. {number} |
-| `COPY.pdf.presentedTo` | Presented to |
+| `COPY.pdf.commemoratedDate` | {date} |
 | `COPY.pdf.commemorating` | Commemorating the Klondike and a real, working placer claim group on Last Chance Creek, near Dawson City, Yukon. |
 | `COPY.pdf.marker` | Commemorative marker (illustrative, not a surveyed parcel): {url} |
 | `COPY.pdf.issued` | Issued {date} |
@@ -483,6 +627,8 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.errors.editionInvalid` | Please choose an edition. |
 | `COPY.errors.printUnavailable` | The print edition isn’t available yet. Please choose digital. |
 | `COPY.errors.paydirtUnavailable` | The Paydirt add-on isn’t available yet. |
+| `COPY.errors.dedicationInvalid` | Please choose the wording above the name. |
+| `COPY.errors.commemoratedDateInvalid` | Please choose a date between 1900 and three years from now. |
 | `COPY.errors.linkExpired` | This download link has expired. Email us for a fresh one. |
 | `COPY.notFound.h1` | Page not found |
 | `COPY.notFound.body` | That page doesn’t exist. |
@@ -553,6 +699,7 @@ This is a commemorative novelty gift. It does not convey any ownership, lease, t
 - **number**: No. 000042
 - **label**: Presented to
 - **name**: Sam Rivera
+- **date**: March 2, 1958
 - **message**: “Happy Father’s Day.”
 - **body**: Commemorating the Klondike and a real, working placer claim group on Last Chance Creek, near Dawson City, Yukon.
 - **marker**: Commemorative marker (illustrative, not a surveyed parcel): goldplots.com/c/42

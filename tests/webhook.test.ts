@@ -29,6 +29,8 @@ function sessionEvent(id: string, sessionId: string, meta: Record<string, string
           recipient_name: 'Sam Rivera',
           message: 'Happy birthday from the Klondike.',
           occasion: 'none',
+          dedication: 'presented',
+          commemorated_date: '',
           gift: '0',
           recipient_email: '',
           delivery_date: '',
@@ -112,6 +114,20 @@ describe('Stripe webhook', () => {
     expect(sent.at(-1)!.to).toBe('pop@example.com');
   });
 
+  it('stores the dedication and date, and prints them on the certificate', async () => {
+    const { deps, db } = makeTestDeps();
+    await handleStripeEvent(deps, await signedDelivery(sessionEvent('evt_m', 'cs_memorial', { occasion: 'memorial', dedication: 'memory', commemorated_date: '1941-05-09' })));
+    const o = await db.prepare('SELECT dedication, commemorated_date, occasion FROM orders').first<any>();
+    expect(o).toEqual({ dedication: 'memory', commemorated_date: '1941-05-09', occasion: 'memorial' });
+  });
+
+  it('ignores unknown dedication values from metadata', async () => {
+    const { deps, db } = makeTestDeps();
+    await handleStripeEvent(deps, await signedDelivery(sessionEvent('evt_x', 'cs_weird', { dedication: 'lord', commemorated_date: 'nope' })));
+    const o = await db.prepare('SELECT dedication, commemorated_date FROM orders').first<any>();
+    expect(o).toEqual({ dedication: 'presented', commemorated_date: null });
+  });
+
   it('marks an order refunded on charge.refunded and skips its scheduled gift', async () => {
     const { deps, db, sent } = makeTestDeps();
     await handleStripeEvent(deps, await signedDelivery(sessionEvent('evt_r', 'cs_refund', { gift: '1', recipient_email: 'x@example.com', delivery_date: '2027-01-10' })));
@@ -130,7 +146,7 @@ describe('Stripe webhook', () => {
 
 describe('Checkout session params', () => {
   const base = {
-    edition: 'digital' as const, recipientName: 'Sam', message: '', occasion: 'none' as const, gift: false,
+    edition: 'digital' as const, recipientName: 'Sam', message: '', occasion: 'none', dedication: 'presented' as const, commemoratedDate: '', gift: false,
     recipientEmail: '', deliveryDate: '', dispatches: false, paydirt: false, paydirtWaitlist: false,
   };
 

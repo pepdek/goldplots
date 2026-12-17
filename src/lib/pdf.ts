@@ -5,18 +5,21 @@ import { disclaimerText } from '../components/disclaimer/text';
 import { formatCertNumber } from '../config/site';
 import { formatLongDate } from './dates';
 import { toWinAnsi } from './winansi';
+import { dedicationLabel } from './occasions';
 
 export interface CertificateData {
   number: number;
   recipientName: string;
   message: string;
   issuedDate: string; // YYYY-MM-DD
+  dedication?: string | null; // presented | honor | memory
+  commemoratedDate?: string | null; // YYYY-MM-DD, printed under the name
   publicUrl: string; // e.g. https://goldplots.com/c/123 (no share key)
   claimHolder?: string;
 }
 
 export interface TextBlock {
-  kind: 'brand' | 'title' | 'number' | 'label' | 'name' | 'message' | 'body' | 'marker' | 'issued' | 'disclaimer';
+  kind: 'brand' | 'title' | 'number' | 'label' | 'name' | 'date' | 'message' | 'body' | 'marker' | 'issued' | 'disclaimer';
   text: string;
 }
 
@@ -26,9 +29,10 @@ export function certificateTextBlocks(d: CertificateData): TextBlock[] {
     { kind: 'brand', text: COPY.pdf.brand },
     { kind: 'title', text: COPY.pdf.title },
     { kind: 'number', text: fill(COPY.pdf.number, { number: formatCertNumber(d.number) }) },
-    { kind: 'label', text: COPY.pdf.presentedTo },
+    { kind: 'label', text: dedicationLabel(d.dedication) },
     { kind: 'name', text: d.recipientName },
   ];
+  if (d.commemoratedDate) blocks.push({ kind: 'date', text: fill(COPY.pdf.commemoratedDate, { date: formatLongDate(d.commemoratedDate) }) });
   if (d.message) blocks.push({ kind: 'message', text: `“${d.message}”` });
   blocks.push(
     { kind: 'body', text: COPY.pdf.commemorating },
@@ -106,7 +110,14 @@ export async function renderCertificatePdf(d: CertificateData): Promise<Uint8Arr
   y -= 40;
   const name = get('name');
   centered(page, name, serifBold, fitSize(name, serifBold, 34, 16, maxW), y, ink);
-  y -= 34;
+  y -= 30;
+  const date = get('date');
+  if (date) {
+    centered(page, date, serifItalic, 13, y + 4, muted);
+    y -= 22;
+  } else {
+    y -= 4;
+  }
 
   const message = get('message');
   if (message) {

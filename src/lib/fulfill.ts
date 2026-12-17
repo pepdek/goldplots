@@ -43,6 +43,8 @@ export async function ensurePdf(deps: Deps, order: OrderRow): Promise<OrderRow> 
     recipientName: order.recipient_name,
     message: order.message,
     issuedDate: issuedDate(order.created_at),
+    dedication: order.dedication,
+    commemoratedDate: order.commemorated_date,
     publicUrl: `${deps.siteUrl}/c/${order.certificate_number}`,
     claimHolder: deps.claimHolder,
   });

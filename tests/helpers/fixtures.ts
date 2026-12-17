@@ -20,7 +20,7 @@ export function files(dir: string, exts: string[]): string[] {
 
 export const sampleOrder: OrderRow = {
   id: 'o1', stripe_session_id: 'cs_1', stripe_payment_intent: 'pi_1', certificate_number: 42, edition: 'print',
-  buyer_email: 'buyer@example.com', recipient_name: 'Sam Rivera', message: 'Happy Father’s Day.', occasion: 'fathers_day',
+  buyer_email: 'buyer@example.com', recipient_name: 'Sam Rivera', message: 'Happy Father’s Day.', occasion: 'fathers_day', dedication: 'presented', commemorated_date: '1958-03-02',
   recipient_email: 'dad@example.com', delivery_date: '2027-06-20', dispatches_opt_in: 1, paydirt: 0, paydirt_waitlist: 0,
   amount_total: 4900, currency: 'usd', shipping_json: null, status: 'paid', pdf_key: 'certificates/000042.pdf',
   email_sent_at: null, delivery_sent_at: null, print_status: null, print_ref: null, created_at: '2026-12-16T20:00:00.000Z', refunded_at: null,

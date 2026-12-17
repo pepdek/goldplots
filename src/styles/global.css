@@ -180,3 +180,38 @@ th { background: var(--paper-2); }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Certificate component extras */
+.cert { position: relative; overflow: hidden; }
+.cert__title { font-family: var(--serif); font-weight: 600; font-size: clamp(1.6rem, 5vw, 2.3rem); line-height: 1.15; margin: 0 0 0.4rem; }
+.cert__date { font-family: var(--serif); font-style: italic; color: var(--ink-2); margin-top: -0.4rem; }
+.cert__ribbon { position: absolute; top: 1.1rem; right: -2.4rem; transform: rotate(35deg); background: var(--ink); color: var(--paper); font: 700 0.75rem/1 var(--sans); letter-spacing: 0.15em; text-transform: uppercase; padding: 0.4rem 3rem; }
+.cert--sample { margin-top: 1rem; }
+
+/* Trust strip */
+.trust { list-style: none; padding: 0; margin: 0.5rem 0 1.5rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.92rem; color: var(--ink-2); }
+.trust li::before { content: '✓'; color: var(--gold); font-weight: 700; margin-right: 0.4rem; }
+
+/* Occasion cards */
+.occasions { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); list-style: none; padding: 0; }
+.occasions a { display: block; background: #fff; border: 1px solid var(--rule); padding: 0.9rem 1rem; text-decoration: none; font-family: var(--serif); font-weight: 600; font-size: 1.1rem; border-radius: 2px; }
+.occasions a:hover { border-color: var(--gold); }
+
+/* Comparison table */
+.compare { max-width: 44rem; margin-bottom: 1.5rem; }
+.compare td:not(:first-child), .compare th:not(:first-child) { text-align: center; width: 7rem; }
+
+/* Checkout layout with live preview */
+.checkout-grid { display: grid; gap: 1.5rem; }
+.preview-panel h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+.preview-panel .cert { padding: 1.5rem 1rem; }
+@media (min-width: 60rem) {
+  .checkout-grid { grid-template-columns: minmax(0, 36rem) minmax(0, 1fr); align-items: start; }
+  .preview-panel { position: sticky; top: 1rem; }
+}
+
+/* Sticky buy bar (mobile only) */
+.sticky-buy { position: fixed; inset: auto 0 0 0; z-index: 40; background: #fff; border-top: 1px solid var(--rule); padding: 0.6rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.sticky-buy p { margin: 0; font-weight: 600; }
+@media (min-width: 48rem) { .sticky-buy { display: none; } }
+.has-sticky-buy .site-footer { padding-bottom: 8rem; }

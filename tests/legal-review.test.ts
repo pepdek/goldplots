@@ -28,7 +28,10 @@ const COUNSEL_QUESTIONS = [
   '**Gift messages (user text).** Buyers write names and messages printed on certificates. The site blocks banned terms and TV-show names in these fields; confirm this is sufficient.',
   '**Paydirt add-on.** Built behind PAYDIRT_ENABLED (off). No product details exist yet. Selling material from a placer claim raises separate questions (Placer Mining Act, export, implied gold content, consumer expectations). Needs its own review before the flag is turned on.',
   '**Acreage.** The Claim page states "about 550 acres" as a fact about the claim group. Confirm this does not read as an offer of area to buyers alongside the brand name.',
-  '**TV shows.** The site states it is not affiliated with any TV show or network, without naming any. Confirm the banned-brands list (section 11) is sufficient.',
+  '**Memorial use.** Certificates can read "In memory of" with a date. Confirm the memorial landing page (/gifts/in-memory) and wording are appropriate.',
+  '**Service promises.** New copy states "PDF emailed within minutes of payment" and "Secure checkout by Stripe". Both are true by design (the webhook sends the email immediately), but delays at Stripe or the email provider are possible. Confirm the wording.',
+  '**"Is the claim group real? Yes."** The FAQ answers this directly from the facts supplied. Confirm the Claim Holder agrees to this description.',
+  '**TV shows. The site states it is not affiliated with any TV show or network, without naming any. Confirm the banned-brands list (section 11) is sufficient.',
 ];
 
 function generate(): string {
@@ -93,14 +96,14 @@ function generate(): string {
   }
 
   h('## 9. Certificate PDF text (in order)');
-  for (const b of certificateTextBlocks({ number: 42, recipientName: 'Sam Rivera', message: 'Happy Father’s Day.', issuedDate: '2026-12-16', publicUrl: 'https://goldplots.com/c/42' })) {
+  for (const b of certificateTextBlocks({ number: 42, recipientName: 'Sam Rivera', message: 'Happy Father’s Day.', issuedDate: '2026-12-16', commemoratedDate: '1958-03-02', publicUrl: 'https://goldplots.com/c/42' })) {
     out.push(`- **${b.kind}**: ${b.text}`);
   }
 
   h('## 10. Stripe Checkout text');
   for (const edition of ['digital', 'print'] as const) {
     const p = checkoutParams(
-      { edition, recipientName: 'Sam', message: '', occasion: 'none', gift: false, recipientEmail: '', deliveryDate: '', dispatches: false, paydirt: false, paydirtWaitlist: false },
+      { edition, recipientName: 'Sam', message: '', occasion: 'none', dedication: 'presented', commemoratedDate: '', gift: false, recipientEmail: '', deliveryDate: '', dispatches: false, paydirt: false, paydirtWaitlist: false },
       { siteUrl: 'https://goldplots.com', shippingRateId: 'shr_…' },
     );
     const li = p.line_items![0].price_data!;

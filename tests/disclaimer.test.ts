@@ -26,6 +26,8 @@ describe('required disclaimer', () => {
       recipientName: 'Zoë Ñúñez-O’Brien',
       message: 'A long message to check wrapping. '.repeat(8).slice(0, 280),
       issuedDate: '2026-12-16',
+      dedication: 'memory',
+      commemoratedDate: '1941-05-09',
       publicUrl: 'https://goldplots.com/c/7',
       claimHolder: holder,
     });
@@ -36,6 +38,8 @@ describe('required disclaimer', () => {
     expect(t).toContain('Commemorative Certificate');
     expect(t).toContain('No. 000007');
     expect(t).toContain('Zoë Ñúñez-O’Brien');
+    expect(t).toContain('In memory of');
+    expect(t).toContain('May 9, 1941');
     expect(t).not.toMatch(/\bDeed\b/i);
   });
 

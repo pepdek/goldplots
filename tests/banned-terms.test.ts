@@ -89,7 +89,7 @@ describe('no banned terms outside the Disclaimer component', () => {
 
   it('Stripe Checkout line items (custom_text is the disclaimer)', () => {
     const p = checkoutParams(
-      { edition: 'print', recipientName: 'Sam', message: '', occasion: 'none', gift: false, recipientEmail: '', deliveryDate: '', dispatches: false, paydirt: false, paydirtWaitlist: false },
+      { edition: 'print', recipientName: 'Sam', message: '', occasion: 'none', dedication: 'presented', commemoratedDate: '', gift: false, recipientEmail: '', deliveryDate: '', dispatches: false, paydirt: false, paydirtWaitlist: false },
       { siteUrl: 'https://goldplots.test', shippingRateId: 'shr_1' },
     );
     const { custom_text, ...rest } = p;

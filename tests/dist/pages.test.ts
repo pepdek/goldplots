@@ -19,9 +19,11 @@ const decode = (s: string) =>
 function visibleText(root: HTMLElement): string {
   const clone = parse(root.toString());
   clone.querySelectorAll('script, style, [data-disclaimer]').forEach((n) => n.remove());
-  const attrs = clone
-    .querySelectorAll('[alt], [aria-label], [title], [placeholder], [value], meta[content], [data-marker-label], [data-outline-label], [data-unavailable], [data-busy-label], [data-generic], [data-fathers-day-message], [data-fd-template]')
-    .flatMap((n) => ['alt', 'aria-label', 'title', 'placeholder', 'value', 'content', 'data-marker-label', 'data-outline-label', 'data-unavailable', 'data-busy-label', 'data-generic', 'data-fathers-day-message', 'data-fd-template'].map((a) => n.getAttribute(a) ?? ''));
+  const attrs = clone.querySelectorAll('*').flatMap((n) =>
+    Object.entries(n.attributes)
+      .filter(([k]) => ['alt', 'aria-label', 'title', 'placeholder', 'value', 'content'].includes(k) || k.startsWith('data-'))
+      .map(([, v]) => v),
+  );
   return decode([clone.text, ...attrs].join(' \n '));
 }
 
@@ -103,6 +105,22 @@ describe('built site', () => {
       expect(load(name).querySelector('input[name="paydirt"]'), name).toBeNull();
     }
     expect(squash(load('certificate.html').text)).toContain('Coming soon.');
+  });
+
+  it('builds a landing page for every occasion, each with a sample certificate and the disclaimer', () => {
+    for (const slug of ['birthday', 'christmas', 'fathers-day', 'mothers-day', 'anniversary', 'valentines-day', 'graduation', 'retirement', 'in-memory', 'just-because']) {
+      const r = load(`gifts/${slug}.html`);
+      expect(r.querySelector('.cert--sample'), slug).toBeTruthy();
+      expect(squash(decode(r.querySelector('[data-disclaimer]')!.text))).toContain(DISCLAIMER);
+    }
+    expect(squash(load('gifts/in-memory.html').querySelector('.cert')!.text)).toContain('In memory of');
+  });
+
+  it('labels every sample certificate as a sample', () => {
+    for (const f of pages) {
+      const r = load(relative(DIST, f));
+      for (const c of r.querySelectorAll('.cert--sample')) expect(c.querySelector('.cert__ribbon')?.text).toBe('Sample');
+    }
   });
 
   it('consent banner offers Decline exactly as prominently as Accept', () => {

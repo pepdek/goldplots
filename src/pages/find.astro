@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { COPY } from '../content/copy';
+const m = COPY.meta.pages.find;
+const f = COPY.find;
+---
+<Base title={m.title} description={m.description} path="/find">
+  <h1>{f.h1}</h1>
+  <p class="lede">{f.lede}</p>
+  <form method="get" action="/c" data-find>
+    <div class="field">
+      <label for="n">{f.label}</label>
+      <input type="text" id="n" name="n" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required aria-describedby="n-hint n-error" />
+      <p class="hint" id="n-hint">{f.hint}</p>
+      <p class="error" id="n-error" hidden data-invalid={f.invalid}></p>
+    </div>
+    <button class="btn" type="submit">{f.submit}</button>
+  </form>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-find]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = form.querySelector<HTMLInputElement>('#n')!;
+    const err = form.querySelector<HTMLElement>('#n-error')!;
+    const n = Number(input.value.trim().replace(/^0+/, ''));
+    if (!Number.isInteger(n) || n < 1) {
+      err.textContent = err.dataset.invalid ?? '';
+      err.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+      return;
+    }
+    location.assign(`/c/${n}`);
+  });
+</script>

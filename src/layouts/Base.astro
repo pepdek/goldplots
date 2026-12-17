@@ -9,8 +9,10 @@ interface Props {
   path: string;
   noindex?: boolean;
   ogImage?: string;
+  /** Page shows a sticky mobile buy bar (reserves footer space for it). */
+  stickyBuy?: boolean;
 }
-const { title, description, path, noindex = false, ogImage = '/og/default.png' } = Astro.props;
+const { title, description, path, noindex = false, ogImage = '/og/default.png', stickyBuy = false } = Astro.props;
 const canonical = `${SITE_URL}${path === '/' ? '' : path}` || SITE_URL;
 const ogUrl = ogImage.startsWith('http') ? ogImage : `${SITE_URL}${ogImage}`;
 const nav = [
@@ -44,7 +46,7 @@ const ctaLabel = FLAGS.SALES_OPEN ? COPY.cta.buy : COPY.cta.waitlist;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <slot name="head" />
   </head>
-  <body>
+  <body class:list={[stickyBuy && 'has-sticky-buy']}>
     <a class="skip-link" href="#main">{COPY.nav.skip}</a>
     <header class="site-header">
       <div class="wrap">
@@ -65,6 +67,7 @@ const ctaLabel = FLAGS.SALES_OPEN ? COPY.cta.buy : COPY.cta.waitlist;
         <nav aria-label="Footer">
           <a href="/certificate">{COPY.nav.product}</a>
           <a href="/story">{COPY.nav.story}</a>
+          <a href="/find">{COPY.nav.find}</a>
           <a href="/terms">{COPY.footer.terms}</a>
           <a href="/privacy">{COPY.footer.privacy}</a>
           <a href="/refunds">{COPY.footer.refunds}</a>
@@ -75,6 +78,7 @@ const ctaLabel = FLAGS.SALES_OPEN ? COPY.cta.buy : COPY.cta.waitlist;
         <p>{COPY.footer.seller}</p>
       </div>
     </footer>
+    <slot name="after" />
     {GA4_ID && (
       <div class="consent" id="consent" role="region" aria-label={COPY.consent.label} hidden>
         <div class="wrap">

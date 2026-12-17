@@ -22,6 +22,8 @@ export interface OrderRow {
   recipient_name: string;
   message: string;
   occasion: string;
+  dedication: 'presented' | 'honor' | 'memory';
+  commemorated_date: string | null;
   recipient_email: string | null;
   delivery_date: string | null;
   dispatches_opt_in: number;
@@ -49,6 +51,8 @@ export interface NewOrder {
   recipientName: string;
   message: string;
   occasion: string;
+  dedication: 'presented' | 'honor' | 'memory';
+  commemoratedDate: string | null;
   recipientEmail: string | null;
   deliveryDate: string | null;
   dispatches: boolean;
@@ -73,14 +77,14 @@ export async function claimCertificate(db: SqlDb, o: NewOrder): Promise<{ order:
     db
       .prepare(
         `INSERT INTO orders (id, stripe_session_id, stripe_payment_intent, certificate_number, edition, buyer_email,
-          recipient_name, message, occasion, recipient_email, delivery_date, dispatches_opt_in, paydirt, paydirt_waitlist,
-          amount_total, currency, shipping_json, status, created_at)
-         SELECT ?, ?, ?, last_number, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?
+          recipient_name, message, occasion, dedication, commemorated_date, recipient_email, delivery_date, dispatches_opt_in,
+          paydirt, paydirt_waitlist, amount_total, currency, shipping_json, status, created_at)
+         SELECT ?, ?, ?, last_number, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?
          FROM certificate_counter WHERE id = 1 AND ${notExists}`,
       )
       .bind(
         o.id, o.sessionId, o.paymentIntent, o.edition, o.buyerEmail, o.recipientName, o.message, o.occasion,
-        o.recipientEmail, o.deliveryDate, o.dispatches ? 1 : 0, o.paydirt ? 1 : 0, o.paydirtWaitlist ? 1 : 0,
+        o.dedication, o.commemoratedDate, o.recipientEmail, o.deliveryDate, o.dispatches ? 1 : 0, o.paydirt ? 1 : 0, o.paydirtWaitlist ? 1 : 0,
         o.amountTotal, o.currency, o.shippingJson, o.createdAt, o.sessionId,
       ),
   ]);

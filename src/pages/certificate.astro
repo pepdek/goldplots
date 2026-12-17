@@ -2,16 +2,23 @@
 // Product page.
 import Base from '../layouts/Base.astro';
 import BuyButtons from '../components/BuyButtons.astro';
+import Certificate from '../components/Certificate.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import OccasionList from '../components/OccasionList.astro';
 import Disclaimer from '../components/disclaimer/Disclaimer.astro';
-import { COPY } from '../content/copy';
-import { PRICES, CURRENCY, FLAGS, PAYDIRT } from '../config/site';
+import { COPY, fill } from '../content/copy';
+import { PRICES, CURRENCY, FLAGS, PAYDIRT, formatPrice } from '../config/site';
 const m = COPY.meta.pages.product;
 const p = COPY.product;
+const cmp = COPY.compare;
 const paydirtLive = FLAGS.PAYDIRT_ENABLED && PAYDIRT.priceCents != null;
 ---
-<Base title={m.title} description={m.description} path="/certificate">
+<Base title={m.title} description={m.description} path="/certificate" stickyBuy>
   <h1>{p.h1}</h1>
   <p class="lede">{p.lede}</p>
+
+  <Certificate sample name={COPY.sample.name} message={COPY.sample.message} date={COPY.sample.date} />
+  <p class="small muted" style="text-align:center">{COPY.sample.note}</p>
 
   <h2>{p.editionsHeading}</h2>
   <div class="cards cards--2">
@@ -24,6 +31,20 @@ const paydirtLive = FLAGS.PAYDIRT_ENABLED && PAYDIRT.priceCents != null;
     ))}
   </div>
   <BuyButtons />
+  <TrustStrip />
+
+  <h2>{cmp.heading}</h2>
+  <div class="table-wrap compare">
+    <table>
+      <thead><tr><th scope="col">{cmp.feature}</th><th scope="col">{p.editions.digital.name}</th><th scope="col">{p.editions.print.name}</th></tr></thead>
+      <tbody>
+        {cmp.rows.map((r) => (
+          <tr><th scope="row" style="font-weight:400;background:#fff">{r.label}</th><td>{r.digital ? cmp.yes : cmp.no}</td><td>{r.print ? cmp.yes : cmp.no}</td></tr>
+        ))}
+        <tr><th scope="row" style="background:#fff">{cmp.price}</th><td><strong>{p.editions.digital.price}</strong></td><td><strong>{p.editions.print.price}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
 
   <h2>{p.includesHeading}</h2>
   <ul class="checklist prose">{COPY.home.what.map((w) => <li>{w}</li>)}</ul>
@@ -31,10 +52,18 @@ const paydirtLive = FLAGS.PAYDIRT_ENABLED && PAYDIRT.priceCents != null;
   <h2>{p.refundHeading}</h2>
   <p class="prose">{p.refund} <a href="/refunds">{COPY.footer.refunds}</a></p>
 
+  <h2>{COPY.gifts.occasionsHeading}</h2>
+  <OccasionList />
+
   <h2>{p.paydirtHeading}</h2>
   {paydirtLive ? <p class="prose">{COPY.checkout.paydirtDescription}</p> : <p>{p.paydirtComingSoon} <a href="/waitlist">{COPY.cta.waitlist}</a></p>}
 
   <Disclaimer />
+
+  <div class="sticky-buy" slot="after">
+    <p>{fill(COPY.stickyBar.from, { price: formatPrice(PRICES.digital) })}</p>
+    <a class="btn btn--small" href={FLAGS.SALES_OPEN ? '/checkout?edition=digital' : '/waitlist'}>{FLAGS.SALES_OPEN ? COPY.cta.buy : COPY.cta.waitlist}</a>
+  </div>
 
   <div hidden data-view-item={JSON.stringify({ currency: CURRENCY.toUpperCase(), value: PRICES.digital / 100, items: [{ item_id: 'certificate-digital', item_name: COPY.stripe.productName.digital, price: PRICES.digital / 100 }, { item_id: 'certificate-print', item_name: COPY.stripe.productName.print, price: PRICES.print / 100 }] })}></div>
 </Base>

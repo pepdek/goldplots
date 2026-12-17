@@ -3,11 +3,15 @@
 // and /api/checkout refuses requests, so no checkout is reachable.
 import Base from '../layouts/Base.astro';
 import Disclaimer from '../components/disclaimer/Disclaimer.astro';
+import Certificate from '../components/Certificate.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import { OCCASIONS, DEDICATIONS } from '../lib/occasions';
 import { COPY, fill } from '../content/copy';
 import { FLAGS, PAYDIRT, PRICES, CURRENCY, MESSAGE_MAX, NAME_MAX, formatPrice } from '../config/site';
 const m = COPY.meta.pages.checkout;
 const c = COPY.checkout;
 const paydirtLive = FLAGS.PAYDIRT_ENABLED && PAYDIRT.priceCents != null;
+const presets = OCCASIONS.map((o) => ({ id: o.id, message: o.message, dedication: o.dedication, date: o.date, gift: o.gift }));
 const analytics = { currency: CURRENCY.toUpperCase(), prices: { digital: PRICES.digital / 100, print: PRICES.print / 100 }, names: COPY.stripe.productName };
 ---
 <Base title={m.title} description={m.description} path="/checkout" noindex>
@@ -21,10 +25,13 @@ const analytics = { currency: CURRENCY.toUpperCase(), prices: { digital: PRICES.
   ) : (
     <>
       <h1>{c.h1}</h1>
+      <p class="muted">{c.lastMinute}</p>
+      <TrustStrip />
       <p class="notice" data-cancelled hidden>{c.cancelled}</p>
       <div class="notice notice--warn" role="alert" tabindex="-1" data-form-error data-generic={COPY.errors.generic} hidden></div>
 
-      <form method="post" action="/api/checkout" novalidate data-checkout data-analytics={JSON.stringify(analytics)} data-fathers-day-message={c.fathersDayMessage}>
+      <div class="checkout-grid">
+      <form method="post" action="/api/checkout" novalidate data-checkout data-analytics={JSON.stringify(analytics)} data-presets={JSON.stringify(presets)}>
         <fieldset>
           <legend>{c.editionLegend}</legend>
           <div class="radio"><input type="radio" id="ed-digital" name="edition" value="digital" checked /><label for="ed-digital">{COPY.cta.buyDigital}</label></div>
@@ -44,14 +51,27 @@ const analytics = { currency: CURRENCY.toUpperCase(), prices: { digital: PRICES.
             <label for="occasion">{c.occasion}</label>
             <select id="occasion" name="occasion">
               <option value="none">{c.occasionNone}</option>
-              <option value="fathers_day">{c.occasionFathersDay}</option>
+              {OCCASIONS.map((o) => <option value={o.id}>{o.name}</option>)}
             </select>
           </div>
+          <fieldset class="field" style="border:0;padding:0;margin:0 0 1rem">
+            <legend style="padding:0">{c.dedicationLegend}</legend>
+            {DEDICATIONS.map((d, i) => (
+              <div class="radio"><input type="radio" id={`ded-${d}`} name="dedication" value={d} checked={i === 0} /><label for={`ded-${d}`}>{COPY.dedications[d]}</label></div>
+            ))}
+            <p class="error" data-error-for="dedication" hidden></p>
+          </fieldset>
           <div class="field">
             <label for="message">{c.message}</label>
             <textarea id="message" name="message" maxlength={MESSAGE_MAX} aria-describedby="message-hint message-error"></textarea>
             <p class="hint" id="message-hint">{c.messageHint} <span data-count aria-live="polite"></span></p>
             <p class="error" id="message-error" data-error-for="message" hidden></p>
+          </div>
+          <div class="field">
+            <label for="commemorated_date">{c.commemoratedDate}</label>
+            <input type="date" id="commemorated_date" name="commemorated_date" min="1900-01-01" aria-describedby="commemorated_date-hint commemorated_date-error" />
+            <p class="hint" id="commemorated_date-hint">{c.commemoratedDateHint}</p>
+            <p class="error" id="commemorated_date-error" data-error-for="commemorated_date" hidden></p>
           </div>
         </fieldset>
 
@@ -100,19 +120,27 @@ const analytics = { currency: CURRENCY.toUpperCase(), prices: { digital: PRICES.
         <button type="submit" class="btn" data-submit data-busy-label={c.submitting}>{c.submit}</button>
         <p class="hint">{c.stripeNote}</p>
       </form>
+      <aside class="preview-panel" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">{c.previewHeading}</h2>
+        <Certificate preview name={COPY.sample.name} dedication="presented" />
+        <p class="hint">{c.previewNote}</p>
+      </aside>
+      </div>
     </>
   )}
 </Base>
 <script>
   import { track } from '../scripts/analytics';
-  import { nextFathersDay, todayPacific } from '../lib/dates';
+  import { deliveryDateFor, todayPacific, formatLongDate, type DateRule } from '../lib/dates';
 
   const form = document.querySelector<HTMLFormElement>('[data-checkout]');
   if (form) {
     const params = new URLSearchParams(location.search);
     const $ = <T,>(s: string) => form.querySelector(s) as unknown as T;
     const today = todayPacific();
-    const fdMessage = form.dataset.fathersDayMessage!;
+    type Preset = { id: string; message: string; dedication: string; date: DateRule; gift: boolean };
+    const presets: Preset[] = JSON.parse(form.dataset.presets!);
+    const presetMessages = new Set(presets.map((p) => p.message).filter(Boolean));
     const gift = $<HTMLInputElement>('#gift');
     const giftFields = document.getElementById('gift-fields')!;
     const date = $<HTMLInputElement>('#delivery_date');
@@ -132,27 +160,54 @@ const analytics = { currency: CURRENCY.toUpperCase(), prices: { digital: PRICES.
     message.addEventListener('input', updateCount);
 
     const applyOccasion = () => {
-      if (occasion.value === 'fathers_day') {
-        if (!message.value.trim()) message.value = fdMessage;
-        date.value = nextFathersDay(today);
-      } else {
-        if (message.value === fdMessage) message.value = '';
-        date.value = today;
-      }
+      const p = presets.find((x) => x.id === occasion.value);
+      // Only replace the message if the buyer hasn't written their own.
+      if (!message.value.trim() || presetMessages.has(message.value)) message.value = p?.message ?? '';
+      date.value = p ? deliveryDateFor(p.date, today) : today;
+      const ded = form.querySelector<HTMLInputElement>(`input[name="dedication"][value="${p?.dedication ?? 'presented'}"]`);
+      if (ded) ded.checked = true;
       updateCount();
+      updatePreview();
     };
+
+    // Live certificate preview.
+    const preview = document.querySelector<HTMLElement>('[data-cert-preview]');
+    const nameInput = $<HTMLInputElement>('#recipient_name');
+    const cdate = $<HTMLInputElement>('#commemorated_date');
+    const labels: Record<string, string> = {};
+    form.querySelectorAll<HTMLInputElement>('input[name="dedication"]').forEach((r) => {
+      labels[r.value] = form.querySelector(`label[for="${r.id}"]`)?.textContent ?? '';
+    });
+    const sampleName = preview?.querySelector('[data-p="name"]')?.textContent ?? '';
+    function updatePreview() {
+      if (!preview) return;
+      const set = (k: string, v: string) => {
+        const el = preview.querySelector<HTMLElement>(`[data-p="${k}"]`)!;
+        el.textContent = v;
+        el.hidden = !v;
+      };
+      const ded = form!.querySelector<HTMLInputElement>('input[name="dedication"]:checked')?.value ?? 'presented';
+      set('label', labels[ded] ?? '');
+      set('name', nameInput.value.trim() || sampleName);
+      set('message', message.value.trim() ? `“${message.value.trim()}”` : '');
+      set('date', cdate.value ? formatLongDate(cdate.value) : '');
+    }
+    form.addEventListener('input', updatePreview);
+    form.addEventListener('change', updatePreview);
     occasion.addEventListener('change', applyOccasion);
 
     const edition = params.get('edition');
     if (edition === 'print' || edition === 'digital') $<HTMLInputElement>(`#ed-${edition}`).checked = true;
     if (params.get('gift') === '1') gift.checked = true;
-    if (params.get('occasion') === 'fathers_day') {
-      occasion.value = 'fathers_day';
+    const occ = params.get('occasion');
+    if (occ && presets.some((p) => p.id === occ)) {
+      occasion.value = occ;
       applyOccasion();
     }
     if (params.get('cancelled') === '1') document.querySelector<HTMLElement>('[data-cancelled]')!.hidden = false;
     syncGift();
     updateCount();
+    updatePreview();
 
     const formError = document.querySelector<HTMLElement>('[data-form-error]')!;
     const clearErrors = () => {

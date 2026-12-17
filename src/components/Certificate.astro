@@ -1,0 +1,35 @@
+---
+// HTML rendering of the certificate. Used for samples, the live checkout preview
+// (preview=true adds hooks the checkout script fills in) and the /c/N page.
+import { COPY, fill } from '../content/copy';
+import { formatCertNumber } from '../config/site';
+import { formatLongDate } from '../lib/dates';
+import { dedicationLabel } from '../lib/occasions';
+
+interface Props {
+  number?: number | null;
+  name: string;
+  message?: string;
+  dedication?: string;
+  date?: string | null;
+  issued?: string | null;
+  sample?: boolean;
+  preview?: boolean;
+  titleTag?: 'h1' | 'h2' | 'p';
+  titleId?: string;
+}
+const { number = null, name, message = '', dedication = 'presented', date = null, issued = null, sample = false, preview = false, titleTag = 'p', titleId } = Astro.props;
+const Title = titleTag;
+const numberText = number ? fill(COPY.certificatePage.numberLabel, { number: formatCertNumber(number) }) : COPY.sample.numberPending;
+---
+<article class:list={['cert', sample && 'cert--sample']} data-cert-preview={preview ? '' : undefined} aria-labelledby={titleId}>
+  {sample && <span class="cert__ribbon">{COPY.sample.label}</span>}
+  <p class="eyebrow">{COPY.meta.siteName}</p>
+  <Title class="cert__title" id={titleId}>{COPY.certificatePage.h1}</Title>
+  <p class="number">{numberText}</p>
+  <p class="muted" data-p="label">{dedicationLabel(dedication)}</p>
+  <p class="name" data-p="name">{name}</p>
+  <p class="cert__date" data-p="date" hidden={!date}>{date ? formatLongDate(date) : ''}</p>
+  <blockquote data-p="message" hidden={!message}>{message ? `“${message}”` : ''}</blockquote>
+  {issued && <p class="small muted">{fill(COPY.certificatePage.issued, { date: formatLongDate(issued) })}</p>}
+</article>

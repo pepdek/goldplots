@@ -1,9 +1,10 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from '../config/site';
+import { OCCASIONS } from '../lib/occasions';
 
 export const prerender = true;
 
-const PATHS = ['/', '/story', '/how-it-works', '/the-claim', '/gifts', '/certificate', '/faq', '/terms', '/privacy', '/refunds', '/contact', '/waitlist'];
+const PATHS = ['/', '/story', '/how-it-works', '/the-claim', '/gifts', '/certificate', '/faq', '/terms', '/privacy', '/refunds', '/contact', '/waitlist', '/find', ...OCCASIONS.map((o) => `/gifts/${o.slug}`)];
 
 export const GET: APIRoute = () => {
   const urls = PATHS.map((p) => `<url><loc>${SITE_URL}${p === '/' ? '/' : p}</loc></url>`).join('');

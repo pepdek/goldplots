@@ -1,0 +1,50 @@
+---
+// Occasion landing pages (prerendered): /gifts/birthday, /gifts/fathers-day, ...
+import Base from '../../layouts/Base.astro';
+import BuyButtons from '../../components/BuyButtons.astro';
+import Certificate from '../../components/Certificate.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
+import OccasionList from '../../components/OccasionList.astro';
+import Disclaimer from '../../components/disclaimer/Disclaimer.astro';
+import { COPY, fill } from '../../content/copy';
+import { OCCASIONS, type Occasion } from '../../lib/occasions';
+import { deliveryDateFor, todayPacific, formatLongDate } from '../../lib/dates';
+
+export function getStaticPaths() {
+  return OCCASIONS.map((o) => ({ params: { occasion: o.slug }, props: { o } }));
+}
+const { o } = Astro.props as { o: Occasion };
+const m = COPY.meta.pages.occasion;
+const when = o.date === 'today' ? null : deliveryDateFor(o.date, todayPacific());
+---
+<Base title={fill(m.title, { name: o.name })} description={o.lede} path={`/gifts/${o.slug}`}>
+  <p class="eyebrow">{o.name}</p>
+  <h1>{o.h1}</h1>
+  <p class="lede">{o.lede}</p>
+  <BuyButtons occasion={o.id} gift={o.gift} />
+  <TrustStrip />
+
+  <h2>{COPY.sample.heading}</h2>
+  <Certificate sample name={COPY.sample.name} message={o.message} dedication={o.dedication} date={when} />
+  <p class="small muted" style="text-align:center">{COPY.sample.note}</p>
+
+  <h2>{COPY.gifts.lastMinuteHeading}</h2>
+  <p class="prose">{COPY.gifts.lastMinuteBody}</p>
+  {when && <p class="prose" data-occasion-date={o.date}>{fill(COPY.gifts.scheduledFor, { date: formatLongDate(when) })}</p>}
+
+  <h2>{COPY.gifts.occasionsHeading}</h2>
+  <OccasionList exclude={o.id} />
+
+  <Disclaimer />
+</Base>
+<script>
+  // Keep the date current even if the site isn't rebuilt.
+  import { deliveryDateFor, todayPacific, formatLongDate, type DateRule } from '../../lib/dates';
+  const el = document.querySelector<HTMLElement>('[data-occasion-date]');
+  if (el) {
+    const d = formatLongDate(deliveryDateFor(el.dataset.occasionDate as DateRule, todayPacific()));
+    el.textContent = el.textContent!.replace(/[A-Z][a-z]+ \d{1,2}, \d{4}/, d);
+    const certDate = document.querySelector<HTMLElement>('.cert [data-p="date"]');
+    if (certDate && !certDate.hidden) certDate.textContent = d;
+  }
+</script>

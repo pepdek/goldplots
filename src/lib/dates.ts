@@ -32,6 +32,38 @@ export function fathersDay(year: number): string {
   return `${year}-06-${String(day).padStart(2, '0')}`;
 }
 
+/** Mother's Day in the US and Canada: the second Sunday of May. */
+export function mothersDay(year: number): string {
+  const may1 = new Date(Date.UTC(year, 4, 1)).getUTCDay();
+  const day = 1 + ((7 - may1) % 7) + 7;
+  return `${year}-05-${String(day).padStart(2, '0')}`;
+}
+
+/** Next occurrence (on or after `today`) of a date rule. */
+export function nextOccurrence(today: string, rule: (year: number) => string): string {
+  const year = Number(today.slice(0, 4));
+  const thisYear = rule(year);
+  return thisYear >= today ? thisYear : rule(year + 1);
+}
+
+export type DateRule = 'today' | 'christmas' | 'valentines' | 'mothers_day' | 'fathers_day';
+
+/** Default gift delivery date for an occasion. */
+export function deliveryDateFor(rule: DateRule, today: string): string {
+  switch (rule) {
+    case 'christmas':
+      return nextOccurrence(today, (y) => `${y}-12-25`);
+    case 'valentines':
+      return nextOccurrence(today, (y) => `${y}-02-14`);
+    case 'mothers_day':
+      return nextOccurrence(today, mothersDay);
+    case 'fathers_day':
+      return nextOccurrence(today, fathersDay);
+    default:
+      return today;
+  }
+}
+
 /** The next Father's Day on or after `today` (YYYY-MM-DD). */
 export function nextFathersDay(today: string): string {
   const year = Number(today.slice(0, 4));

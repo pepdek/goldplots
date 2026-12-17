@@ -11,6 +11,8 @@ const order = (i: number, sessionId = `cs_${i}`): NewOrder => ({
   recipientName: `R ${i}`,
   message: '',
   occasion: 'none',
+  dedication: 'presented',
+  commemoratedDate: null,
   recipientEmail: null,
   deliveryDate: null,
   dispatches: false,

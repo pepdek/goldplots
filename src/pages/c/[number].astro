@@ -4,6 +4,7 @@
 // numbers would otherwise let anyone browse every recipient.
 import Base from '../../layouts/Base.astro';
 import ClaimMap from '../../components/ClaimMap.astro';
+import Certificate from '../../components/Certificate.astro';
 import Disclaimer from '../../components/disclaimer/Disclaimer.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { COPY, fill } from '../../content/copy';
@@ -33,21 +34,22 @@ const c = COPY.certificatePage;
 </Base>
 ) : (
 <Base title={fill(meta.title, { number: num })} description={meta.description} path={`/c/${n}`} noindex ogImage="/og/certificate.png">
-  <article class="cert" aria-labelledby="cert-title">
-    <p class="eyebrow">{COPY.meta.siteName}</p>
-    <h1 id="cert-title">{c.h1}</h1>
-    <p class="number">{fill(c.numberLabel, { number: num })}</p>
-    {showPrivate ? (
-      <>
-        <p class="muted">{c.presentedTo}</p>
-        <p class="name">{order.recipient_name}</p>
-        {order.message && <blockquote>“{order.message}”</blockquote>}
-      </>
-    ) : (
+  {showPrivate ? (
+    <Certificate number={n} name={order.recipient_name} message={order.message} dedication={order.dedication} date={order.commemorated_date} issued={issuedDate(order.created_at)} titleTag="h1" titleId="cert-title" />
+  ) : (
+    <article class="cert" aria-labelledby="cert-title">
+      <p class="eyebrow">{COPY.meta.siteName}</p>
+      <h1 class="cert__title" id="cert-title">{c.h1}</h1>
+      <p class="number">{fill(c.numberLabel, { number: num })}</p>
       <p class="small muted">{c.privateNote}</p>
-    )}
-    <p class="small muted">{fill(c.issued, { date: formatLongDate(issuedDate(order.created_at)) })}</p>
-  </article>
+      <p class="small muted">{fill(c.issued, { date: formatLongDate(issuedDate(order.created_at)) })}</p>
+    </article>
+  )}
+  <div class="btn-row" style="justify-content:center">
+    <button type="button" class="btn btn--ghost" data-share data-copied={COPY.share.copied} data-title={fill(meta.title, { number: num })}>{COPY.share.button}</button>
+  </div>
+  {showPrivate && <p class="small muted" style="text-align:center">{COPY.share.privateNote}</p>}
+  <p class="small" style="text-align:center" role="status" aria-live="polite" data-share-status></p>
 
   <h2>{c.mapHeading}</h2>
   <ClaimMap marker={n} />
@@ -55,3 +57,20 @@ const c = COPY.certificatePage;
   <Disclaimer />
 </Base>
 )}
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-share]');
+  const status = document.querySelector<HTMLElement>('[data-share-status]');
+  btn?.addEventListener('click', async () => {
+    const url = location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: btn.dataset.title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      if (status) status.textContent = btn.dataset.copied ?? '';
+    } catch {
+      /* user cancelled the share sheet */
+    }
+  });
+</script>

@@ -1,12 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import BuyButtons from '../components/BuyButtons.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import OccasionList from '../components/OccasionList.astro';
 import Disclaimer from '../components/disclaimer/Disclaimer.astro';
 import { COPY, fill } from '../content/copy';
 import { nextFathersDay, todayPacific, formatLongDate } from '../lib/dates';
 const m = COPY.meta.pages.gifts;
 const g = COPY.gifts;
-// Computed at build time; the checkout page recomputes it in the browser.
+// Computed at build time; refreshed in the browser below.
 const fd = formatLongDate(nextFathersDay(todayPacific()));
 ---
 <Base title={m.title} description={m.description} path="/gifts">
@@ -14,15 +16,21 @@ const fd = formatLongDate(nextFathersDay(todayPacific()));
   <p class="lede">{g.lede}</p>
   <ul class="checklist prose">{g.points.map((p) => <li>{p}</li>)}</ul>
   <BuyButtons />
+  <TrustStrip />
+
+  <h2>{g.occasionsHeading}</h2>
+  <OccasionList />
+
+  <h2>{g.lastMinuteHeading}</h2>
+  <p class="prose">{g.lastMinuteBody}</p>
 
   <h2>{g.fathersDayHeading}</h2>
   <p class="prose" data-fd-template={g.fathersDayBody}>{fill(g.fathersDayBody, { date: fd })}</p>
-  <BuyButtons occasion="fathers_day" showNote={false} />
+  <p><a class="btn btn--ghost" href="/gifts/fathers-day">{g.fathersDayCta}</a></p>
 
   <Disclaimer />
 </Base>
 <script>
-  // Keep the date current even if the site isn't rebuilt after Father's Day.
   import { nextFathersDay, todayPacific, formatLongDate } from '../lib/dates';
   const el = document.querySelector<HTMLElement>('[data-fd-template]');
   if (el) el.textContent = el.dataset.fdTemplate!.replace('{date}', formatLongDate(nextFathersDay(todayPacific())));
