@@ -1,0 +1,33 @@
+---
+// The Disclaimer component. Banned terms are permitted ONLY inside this folder.
+// Rendered elements carry data-disclaimer so the HTML lint can exclude them.
+import { DISCLAIMER, PLAIN_ANSWERS, CLAIM_STATUS_LINES, DISCLAIMER_HEADING } from './text';
+
+interface Props {
+  /** full: the required disclaimer. faq: plain answers + disclaimer. status: placer-claim legal status + disclaimer. */
+  variant?: 'full' | 'faq' | 'status' | 'compact';
+  headingLevel?: 2 | 3;
+}
+const { variant = 'full', headingLevel = 2 } = Astro.props;
+const H = headingLevel === 2 ? 'h2' : 'h3';
+---
+<section class:list={['disclaimer', `disclaimer--${variant}`]} data-disclaimer aria-labelledby={`disclaimer-${variant}`}>
+  {variant === 'faq' && (
+    <>
+      <H id={`disclaimer-${variant}`}>The plain answers</H>
+      <dl class="plain-answers">
+        {PLAIN_ANSWERS.map(({ q, a }) => (
+          <div><dt>{q}</dt><dd>{a}</dd></div>
+        ))}
+      </dl>
+    </>
+  )}
+  {variant === 'status' && (
+    <>
+      <H id={`disclaimer-${variant}`}>Legal status</H>
+      <ul>{CLAIM_STATUS_LINES.map((l) => <li>{l}</li>)}</ul>
+    </>
+  )}
+  {(variant === 'full' || variant === 'compact') && <H id={`disclaimer-${variant}`} class:list={[variant === 'compact' && 'visually-hidden']}>{DISCLAIMER_HEADING}</H>}
+  <p class="disclaimer__text">{DISCLAIMER}</p>
+</section>

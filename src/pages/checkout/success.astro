@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { COPY, fill } from '../../content/copy';
+import { formatCertNumber } from '../../config/site';
+import { createStripe } from '../../lib/stripe';
+import { getOrderBySession } from '../../lib/db';
+import type { AppEnv } from '../../lib/env';
+
+export const prerender = false;
+
+const env = cfEnv as unknown as AppEnv;
+const m = COPY.meta.pages.success;
+const sessionId = Astro.url.searchParams.get('session_id') ?? '';
+let paid = false;
+let purchase: Record<string, unknown> | null = null;
+let number: number | null = null;
+
+if (/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+  try {
+    const s = await createStripe(env.STRIPE_SECRET_KEY ?? '').checkout.sessions.retrieve(sessionId, { expand: ['line_items'] });
+    paid = s.payment_status === 'paid';
+    if (paid) {
+      purchase = {
+        transaction_id: s.id,
+        value: (s.amount_total ?? 0) / 100,
+        currency: (s.currency ?? 'usd').toUpperCase(),
+        items: (s.line_items?.data ?? []).map((li) => ({ item_name: li.description, price: (li.amount_total ?? 0) / 100, quantity: li.quantity ?? 1 })),
+      };
+      const order = await getOrderBySession(env.DB, s.id);
+      number = order?.certificate_number ?? null;
+    }
+  } catch (e) {
+    console.error('[success]', e);
+  }
+}
+if (!paid) return Astro.redirect('/checkout', 303);
+---
+<Base title={m.title} description={m.description} path="/checkout/success" noindex>
+  <h1>{COPY.success.h1}</h1>
+  <p class="lede">{COPY.success.body}</p>
+  {number ? (
+    <p>{fill(COPY.success.numberLine, { number: formatCertNumber(number) })} <a href={`/c/${number}`}>{COPY.success.viewCertificate}</a></p>
+  ) : (
+    <p>{COPY.success.pending}</p>
+  )}
+  <div hidden data-purchase={JSON.stringify(purchase)}></div>
+</Base>
+<script>
+  import { track } from '../../scripts/analytics';
+  const el = document.querySelector<HTMLElement>('[data-purchase]');
+  const p = el && JSON.parse(el.dataset.purchase || 'null');
+  if (p) {
+    const key = `gp_purchase_${p.transaction_id}`;
+    let seen = false;
+    try { seen = !!localStorage.getItem(key); } catch { /* ignore */ }
+    if (!seen) {
+      track('purchase', p);
+      try { localStorage.setItem(key, '1'); } catch { /* ignore */ }
+    }
+  }
+</script>

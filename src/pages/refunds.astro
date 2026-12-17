@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { COPY } from '../content/copy';
+const m = COPY.meta.pages.refunds;
+const r = COPY.refunds;
+---
+<Base title={m.title} description={m.description} path="/refunds">
+  <div class="prose">
+    <h1>{r.h1}</h1>
+    <p class="lede">{r.lede}</p>
+    {r.body.map((b) => <p>{b}</p>)}
+  </div>
+</Base>

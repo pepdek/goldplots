@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { COPY } from '../content/copy';
+import { SELLER } from '../config/site';
+const m = COPY.meta.pages.contact;
+const isPlaceholder = SELLER.contactEmail.startsWith('[');
+---
+<Base title={m.title} description={m.description} path="/contact">
+  <div class="prose">
+    <h1>{COPY.contact.h1}</h1>
+    <p>{COPY.contact.body}</p>
+    {!isPlaceholder && <p><a class="btn" href={`mailto:${SELLER.contactEmail}`}>{SELLER.contactEmail}</a></p>}
+    <p class="muted">{COPY.contact.seller}</p>
+  </div>
+</Base>

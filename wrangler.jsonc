@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "goldplots",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./dist/client", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+
+  // D1: orders, certificate counter, waitlist. Create with:
+  //   npx wrangler d1 create goldplots   -> paste database_id below
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "goldplots",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // R2: generated certificate PDFs (private; served only via signed links).
+  //   npx wrangler r2 bucket create goldplots-certificates
+  "r2_buckets": [{ "binding": "CERTS", "bucket_name": "goldplots-certificates" }],
+
+  // Daily at 16:00 UTC (8am PST / 9am PDT): send gifts whose delivery date has arrived.
+  "triggers": { "crons": ["0 16 * * *"] },
+
+  // Non-secret runtime vars. Secrets: `npx wrangler secret put NAME` (see .env.example).
+  "vars": {
+    "SITE_URL": "https://goldplots.com",
+    "EMAIL_PROVIDER": "resend",
+    "EMAIL_FROM": "GoldPlots <certificates@goldplots.com>",
+    "EMAIL_REPLY_TO": "",
+    "PRINT_PROVIDER": "stub"
+  }
+}

@@ -1,0 +1,44 @@
+# Banned in all customer-facing copy, metadata, emails, PDFs and /marketing files,
+# except inside the Disclaimer component (src/components/disclaimer/).
+# One term or phrase per line. Matching is case-insensitive and whole-word
+# (so "own" does not match "download" or "known"). Spaces match any whitespace.
+# The list in the brief, plus obvious inflections of the same words.
+own
+owns
+owned
+owning
+owner
+owners
+ownership
+deed
+deeds
+title deed
+your land
+your plot
+plot of land
+acre you
+acres you
+mineral right
+mineral rights
+investment
+investments
+invest
+invests
+invested
+investing
+investor
+investors
+returns
+profit
+profits
+profitable
+share of the gold
+stake in
+lord
+lords
+laird
+lairds
+official
+officially
+registered
+certified owner

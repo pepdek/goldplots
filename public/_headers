@@ -1,0 +1,12 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+/checkout
+  X-Robots-Tag: noindex, nofollow
+/waitlist/thanks
+  X-Robots-Tag: noindex, nofollow
+/geo/*
+  Cache-Control: public, max-age=300

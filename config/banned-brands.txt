@@ -1,0 +1,58 @@
+# TV shows, networks and related names that must never appear in customer-facing
+# copy, metadata, emails, PDFs or /marketing files.
+#
+# Matching is case-insensitive and whole-phrase by default.
+# A line starting with "=" is matched case-SENSITIVELY. Use that only where the
+# brand is also an ordinary English word: "=Discovery" blocks the network name
+# while still allowing the historical phrase "the 1896 discovery on Bonanza Creek".
+# Never start a sentence with the word "discovery".
+#
+# The phrase "Klondike Gold Rush" (history) is allow-listed in src/lib/banned.ts.
+# Every other use of "Gold Rush" is blocked, which also covers the spinoff titles.
+#
+# Seeded December 2026. Review before launch and whenever a new show airs.
+
+# Networks and services
+=Discovery
+Discovery Channel
+Discovery+
+Discovery Plus
+History Channel
+Animal Planet
+
+# Gold-mining reality shows and spinoffs
+Gold Rush
+Gold Rush: Alaska
+Gold Rush Alaska
+Gold Rush: White Water
+Gold Rush: Parker's Trail
+Parker's Trail
+Gold Rush: Dave Turin's Lost Mine
+Dave Turin's Lost Mine
+Gold Rush: Freddy Dodge's Mine Rescue
+Gold Rush: Mine Rescue with Freddy & Juan
+Mine Rescue with Freddy & Juan
+Gold Rush: Winter's Fortune
+Winter's Fortune
+Gold Rush: The Jungle
+Bering Sea Gold
+Bering Sea Gold: Under the Ice
+Ice Cold Gold
+Hoffman Family Gold
+Jungle Gold
+Aussie Gold Hunters
+Yukon Gold
+
+# Show cast names (conservative extra: naming them could imply endorsement)
+Parker Schnabel
+Tony Beets
+Kevin Beets
+Mike Beets
+Rick Ness
+Fred Dodge
+Freddy Dodge
+Juan Ibarra
+Dave Turin
+Todd Hoffman
+Fred Lewis
+Dustin Hurt

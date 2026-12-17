@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import { COPY } from '../content/copy';
+import { FLAGS, GA4_ID, SITE_URL } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+  ogImage?: string;
+}
+const { title, description, path, noindex = false, ogImage = '/og/default.png' } = Astro.props;
+const canonical = `${SITE_URL}${path === '/' ? '' : path}` || SITE_URL;
+const ogUrl = ogImage.startsWith('http') ? ogImage : `${SITE_URL}${ogImage}`;
+const nav = [
+  { href: '/how-it-works', label: COPY.nav.howItWorks },
+  { href: '/the-claim', label: COPY.nav.claim },
+  { href: '/gifts', label: COPY.nav.gifts },
+  { href: '/faq', label: COPY.nav.faq },
+];
+const current = (href: string) => (path === href ? 'page' : undefined);
+const ctaHref = FLAGS.SALES_OPEN ? '/certificate' : '/waitlist';
+const ctaLabel = FLAGS.SALES_OPEN ? COPY.cta.buy : COPY.cta.waitlist;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={COPY.meta.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#faf6ee" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{COPY.nav.skip}</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label={`${COPY.meta.siteName} — ${COPY.nav.home}`}>Gold<span>Plots</span></a>
+        <nav class="nav" aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
+          <a class="btn btn--small" href={ctaHref}>{ctaLabel}</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <nav aria-label="Footer">
+          <a href="/certificate">{COPY.nav.product}</a>
+          <a href="/story">{COPY.nav.story}</a>
+          <a href="/terms">{COPY.footer.terms}</a>
+          <a href="/privacy">{COPY.footer.privacy}</a>
+          <a href="/refunds">{COPY.footer.refunds}</a>
+          <a href="/contact">{COPY.footer.contact}</a>
+          {GA4_ID && <button type="button" class="linklike" data-consent-open>{COPY.footer.cookieSettings}</button>}
+        </nav>
+        <p>{COPY.footer.note}</p>
+        <p>{COPY.footer.seller}</p>
+      </div>
+    </footer>
+    {GA4_ID && (
+      <div class="consent" id="consent" role="region" aria-label={COPY.consent.label} hidden>
+        <div class="wrap">
+          <p>{COPY.consent.text}</p>
+          <div class="btn-row">
+            <button type="button" class="btn" data-consent="accept">{COPY.consent.accept}</button>
+            <button type="button" class="btn" data-consent="decline">{COPY.consent.decline}</button>
+          </div>
+        </div>
+      </div>
+    )}
+    <script>
+      import { initConsent } from '../scripts/analytics';
+      initConsent();
+    </script>
+  </body>
+</html>

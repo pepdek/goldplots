@@ -1,0 +1,41 @@
+{
+  "name": "goldplots",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "@astrojs/cloudflare": "~14.4.11",
+    "astro": "^7.5.2",
+    "leaflet": "^1.9.4",
+    "pdf-lib": "^1.17.1",
+    "stripe": "^23.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/leaflet": "^1.9.23",
+    "node-html-parser": "^9.0.22",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "unpdf": "^3.1.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.175.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && vitest run && astro build && vitest run --config vitest.dist.config.ts",
+    "build:only": "astro build",
+    "test": "vitest run",
+    "test:dist": "vitest run --config vitest.dist.config.ts",
+    "preview": "astro build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply goldplots --local",
+    "db:migrate:remote": "wrangler d1 migrations apply goldplots --remote",
+    "legal:review": "UPDATE_LEGAL_REVIEW=1 vitest run tests/legal-review.test.ts",
+    "check:launch": "tsx scripts/launch-check.ts",
+    "cf-typegen": "wrangler types",
+    "check": "astro check && tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

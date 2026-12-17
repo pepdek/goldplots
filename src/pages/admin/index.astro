@@ -1,0 +1,85 @@
+---
+// Password-protected admin (HTTP Basic, see src/middleware.ts). Internal only.
+import '../../styles/global.css';
+import { env as cfEnv } from 'cloudflare:workers';
+import { listOrders } from '../../lib/db';
+import { formatCertNumber, formatPrice, FLAGS } from '../../config/site';
+import type { AppEnv } from '../../lib/env';
+
+export const prerender = false;
+
+const env = cfEnv as unknown as AppEnv;
+const q = Astro.url.searchParams.get('q') ?? '';
+const page = Math.max(1, Number(Astro.url.searchParams.get('page')) || 1);
+const PAGE = 50;
+const orders = await listOrders(env.DB, { q, limit: PAGE, offset: (page - 1) * PAGE });
+const waitlistCount = (await env.DB.prepare('SELECT COUNT(*) AS n FROM waitlist').first<{ n: number }>())?.n ?? 0;
+const msg = Astro.url.searchParams.get('msg');
+const testMode = (env.STRIPE_SECRET_KEY ?? '').startsWith('sk_test_');
+const stripeLink = (pi: string | null) => (pi ? `https://dashboard.stripe.com/${testMode ? 'test/' : ''}payments/${pi}` : null);
+const back = `/admin${Astro.url.search.replace(/([?&])msg=[^&]*/g, '$1').replace(/[?&]$/, '')}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin — GoldPlots</title>
+  </head>
+  <body>
+    <main id="main">
+      <div class="wrap">
+        <h1>Orders</h1>
+        <p class="small muted">
+          SALES_OPEN={String(FLAGS.SALES_OPEN)} · PAYDIRT_ENABLED={String(FLAGS.PAYDIRT_ENABLED)} · Stripe {testMode ? 'TEST' : 'LIVE'} mode ·
+          Waitlist: {waitlistCount} (<a href="/api/admin/waitlist.csv">CSV</a>)
+        </p>
+        {msg && <p class="notice" role="status">{msg}</p>}
+        <form method="get" action="/admin" style="max-width:none;display:flex;gap:.5rem;flex-wrap:wrap;align-items:end">
+          <div><label for="q">Search number, email, name or session</label><input id="q" name="q" type="text" value={q} style="min-width:18rem" /></div>
+          <button class="btn btn--small" type="submit">Search</button>
+        </form>
+        <p class="small muted">Refunds: open the payment in Stripe and refund there. The charge.refunded webhook marks the order refunded and disables its share page and download link.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>No.</th><th>Created (UTC)</th><th>Edition</th><th>Buyer</th><th>Recipient</th><th>Gift</th><th>Email</th><th>Print</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {orders.map((o) => (
+                <tr>
+                  <td><a href={`/c/${o.certificate_number}`}>{formatCertNumber(o.certificate_number)}</a></td>
+                  <td>{o.created_at.replace('T', ' ').slice(0, 16)}</td>
+                  <td>{o.edition}{o.paydirt ? ' + paydirt' : ''}<br /><span class="muted">{o.amount_total != null ? formatPrice(o.amount_total) : ''} {o.currency?.toUpperCase()}</span></td>
+                  <td>{o.buyer_email}{o.dispatches_opt_in ? <><br /><span class="muted">dispatches ✓</span></> : null}</td>
+                  <td>{o.recipient_name}{o.message && <><br /><span class="muted">“{o.message}”</span></>}</td>
+                  <td>{o.recipient_email ? <>{o.recipient_email}<br />{o.delivery_date} {o.delivery_sent_at ? '✓ sent' : '⏳ scheduled'}</> : '—'}</td>
+                  <td>{o.email_sent_at ? `✓ ${o.email_sent_at.slice(0, 16).replace('T', ' ')}` : '✗ not sent'}</td>
+                  <td>{o.edition === 'print' ? `${o.print_status ?? '—'}${o.print_ref ? ` (${o.print_ref})` : ''}` : '—'}</td>
+                  <td>{o.status}{o.refunded_at ? <><br /><span class="muted">{o.refunded_at.slice(0, 10)}</span></> : null}</td>
+                  <td>
+                    {o.status === 'paid' && (
+                      <form method="post" action="/api/admin/resend" style="margin:0 0 .4rem">
+                        <input type="hidden" name="order_id" value={o.id} />
+                        <input type="hidden" name="back" value={back} />
+                        <button class="btn btn--small btn--ghost" type="submit">Resend email</button>
+                      </form>
+                    )}
+                    {stripeLink(o.stripe_payment_intent) && <a href={stripeLink(o.stripe_payment_intent)!} target="_blank" rel="noopener">Refund in Stripe ↗</a>}
+                  </td>
+                </tr>
+              ))}
+              {orders.length === 0 && <tr><td colspan="10">No orders.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          {page > 1 && <a href={`/admin?q=${encodeURIComponent(q)}&page=${page - 1}`}>← Newer</a>}
+          {' '}
+          {orders.length === PAGE && <a href={`/admin?q=${encodeURIComponent(q)}&page=${page + 1}`}>Older →</a>}
+        </p>
+      </div>
+    </main>
+  </body>
+</html>

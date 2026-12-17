@@ -1,0 +1,35 @@
+---
+// Leaflet + OpenStreetMap map of the claim area. If `marker` is given, draws the
+// deterministic commemorative marker for that certificate number.
+import { COPY, fill } from '../content/copy';
+import { CLAIM, formatCertNumber } from '../config/site';
+interface Props { marker?: number; headingId?: string }
+const { marker } = Astro.props;
+const alt = marker
+  ? fill(COPY.map.textAlternativeMarker, { number: formatCertNumber(marker), creek: CLAIM.creek })
+  : fill(COPY.map.textAlternative, { creek: CLAIM.creek });
+---
+<figure class="map-figure">
+  <div
+    class="map"
+    data-claim-map
+    data-outline={CLAIM.outlineUrl}
+    data-marker={marker ?? ''}
+    data-marker-label={COPY.map.markerLabel}
+    data-outline-label={COPY.map.outlineLabel}
+    data-unavailable={COPY.map.unavailable}
+    role="region"
+    aria-label={alt}
+  >
+    <p class="small muted" style="padding:1rem">{COPY.map.loading}</p>
+  </div>
+  <figcaption>
+    {marker ? <span class="map-label">{COPY.map.markerLabel}</span> : <span class="map-label">{COPY.map.outlineLabel}</span>}
+    {' '}<span data-placeholder-warning hidden class="error">{COPY.claim.mapPlaceholderWarning}</span>
+    <br /><span>{COPY.map.attributionNote}</span>
+  </figcaption>
+</figure>
+<script>
+  import { initMaps } from '../scripts/map';
+  initMaps();
+</script>

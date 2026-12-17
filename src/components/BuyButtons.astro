@@ -1,0 +1,21 @@
+---
+// Buy buttons that turn into "Join the waitlist" when SALES_OPEN is false.
+import { COPY } from '../content/copy';
+import { FLAGS } from '../config/site';
+interface Props { occasion?: 'fathers_day'; showNote?: boolean }
+const { occasion, showNote = true } = Astro.props;
+const q = occasion ? `&occasion=${occasion}&gift=1` : '';
+---
+{FLAGS.SALES_OPEN ? (
+  <div class="btn-row">
+    <a class="btn" href={`/checkout?edition=digital${q}`}>{COPY.cta.buyDigital}</a>
+    <a class="btn btn--ghost" href={`/checkout?edition=print${q}`}>{COPY.cta.buyPrint}</a>
+  </div>
+) : (
+  <>
+    <div class="btn-row">
+      <a class="btn" href={occasion ? '/waitlist?fathers_day=1' : '/waitlist'}>{COPY.cta.waitlist}</a>
+    </div>
+    {showNote && <p class="muted small">{COPY.cta.salesClosedNote}</p>}
+  </>
+)}

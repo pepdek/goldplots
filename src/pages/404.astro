@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { COPY } from '../content/copy';
+const m = COPY.meta.pages.notFound;
+---
+<Base title={m.title} description={m.description} path="/404" noindex>
+  <h1>{COPY.notFound.h1}</h1>
+  <p class="lede">{COPY.notFound.body}</p>
+  <p><a class="btn" href="/">{COPY.notFound.home}</a></p>
+</Base>

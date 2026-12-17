@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import ClaimMap from '../components/ClaimMap.astro';
+import Disclaimer from '../components/disclaimer/Disclaimer.astro';
+import { COPY } from '../content/copy';
+import { CLAIM } from '../config/site';
+import { CLAIM_MEDIA } from '../content/claim-media';
+const m = COPY.meta.pages.claim;
+const c = COPY.claim;
+---
+<Base title={m.title} description={m.description} path="/the-claim">
+  <h1>{c.h1}</h1>
+  <p class="lede">{c.lede}</p>
+
+  <h2>{c.factsHeading}</h2>
+  <dl class="facts">
+    {c.facts.map((f) => (<><dt>{f.label}</dt><dd>{f.value}</dd></>))}
+  </dl>
+  <p class="prose">{c.noFigures}</p>
+
+  <Disclaimer variant="status" />
+
+  <h2>{c.grantHeading}</h2>
+  {CLAIM.grantNumbers.length ? (
+    <ul class="prose">{CLAIM.grantNumbers.map((g) => <li>{g}</li>)}</ul>
+  ) : (
+    <p class="notice notice--warn">{c.grantPending}</p>
+  )}
+
+  <h2 id="map-heading">{c.mapHeading}</h2>
+  <ClaimMap />
+
+  {CLAIM_MEDIA.length > 0 && (
+    <section aria-labelledby="photos">
+      <h2 id="photos">{c.photosHeading}</h2>
+      <div class="gallery">
+        {CLAIM_MEDIA.map((item) => (
+          <figure>
+            {item.type === 'image' ? (
+              <img src={item.src} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
+            ) : (
+              <video src={item.src} poster={item.poster} controls preload="none" aria-label={item.alt} />
+            )}
+            {item.caption && <figcaption>{item.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

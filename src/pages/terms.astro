@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclaimer from '../components/disclaimer/Disclaimer.astro';
+import { COPY } from '../content/copy';
+const m = COPY.meta.pages.terms;
+const t = COPY.terms;
+---
+<Base title={m.title} description={m.description} path="/terms">
+  <div class="prose">
+    <h1>{t.h1}</h1>
+    <p class="muted">{t.updated}</p>
+    <p class="notice notice--warn">{t.counselNote}</p>
+    <p><strong>{t.disclaimerIntro}</strong></p>
+  </div>
+  <Disclaimer />
+  <div class="prose">
+    {t.sections.map((s) => (<><h2>{s.heading}</h2>{s.body.map((b) => <p>{b}</p>)}</>))}
+  </div>
+</Base>

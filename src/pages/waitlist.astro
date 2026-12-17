@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclaimer from '../components/disclaimer/Disclaimer.astro';
+import { COPY } from '../content/copy';
+const m = COPY.meta.pages.waitlist;
+const w = COPY.waitlist;
+---
+<Base title={m.title} description={m.description} path="/waitlist">
+  <h1>{w.h1}</h1>
+  <p class="lede">{w.lede}</p>
+  <form method="post" action="/api/waitlist" data-waitlist>
+    <div class="field">
+      <label for="email">{w.email}</label>
+      <input type="email" id="email" name="email" required autocomplete="email" />
+    </div>
+    <div class="field">
+      <label for="who_for">{w.whoFor}</label>
+      <select id="who_for" name="who_for">
+        {w.whoForOptions.map((o) => <option value={o}>{o}</option>)}
+      </select>
+    </div>
+    <div class="check"><input type="checkbox" id="fathers_day" name="fathers_day" /><label for="fathers_day">{w.fathersDay}</label></div>
+    <div class="check"><input type="checkbox" id="paydirt" name="paydirt" /><label for="paydirt">{w.paydirt}</label></div>
+    <div class="visually-hidden" aria-hidden="true">
+      <label for="website">Website</label>
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+    <p class="hint">{w.consent}</p>
+    <button class="btn" type="submit">{w.submit}</button>
+  </form>
+  <Disclaimer />
+</Base>
+<script>
+  const p = new URLSearchParams(location.search);
+  if (p.get('fathers_day') === '1') {
+    const box = document.getElementById('fathers_day') as HTMLInputElement | null;
+    if (box) box.checked = true;
+  }
+</script>

@@ -1,0 +1,45 @@
+---
+// Product page.
+import Base from '../layouts/Base.astro';
+import BuyButtons from '../components/BuyButtons.astro';
+import Disclaimer from '../components/disclaimer/Disclaimer.astro';
+import { COPY } from '../content/copy';
+import { PRICES, CURRENCY, FLAGS, PAYDIRT } from '../config/site';
+const m = COPY.meta.pages.product;
+const p = COPY.product;
+const paydirtLive = FLAGS.PAYDIRT_ENABLED && PAYDIRT.priceCents != null;
+---
+<Base title={m.title} description={m.description} path="/certificate">
+  <h1>{p.h1}</h1>
+  <p class="lede">{p.lede}</p>
+
+  <h2>{p.editionsHeading}</h2>
+  <div class="cards cards--2">
+    {(['digital', 'print'] as const).map((e) => (
+      <div class="card">
+        <h3>{p.editions[e].name}</h3>
+        <p class="price">{p.editions[e].price}</p>
+        <p>{p.editions[e].body}</p>
+      </div>
+    ))}
+  </div>
+  <BuyButtons />
+
+  <h2>{p.includesHeading}</h2>
+  <ul class="checklist prose">{COPY.home.what.map((w) => <li>{w}</li>)}</ul>
+
+  <h2>{p.refundHeading}</h2>
+  <p class="prose">{p.refund} <a href="/refunds">{COPY.footer.refunds}</a></p>
+
+  <h2>{p.paydirtHeading}</h2>
+  {paydirtLive ? <p class="prose">{COPY.checkout.paydirtDescription}</p> : <p>{p.paydirtComingSoon} <a href="/waitlist">{COPY.cta.waitlist}</a></p>}
+
+  <Disclaimer />
+
+  <div hidden data-view-item={JSON.stringify({ currency: CURRENCY.toUpperCase(), value: PRICES.digital / 100, items: [{ item_id: 'certificate-digital', item_name: COPY.stripe.productName.digital, price: PRICES.digital / 100 }, { item_id: 'certificate-print', item_name: COPY.stripe.productName.print, price: PRICES.print / 100 }] })}></div>
+</Base>
+<script>
+  import { track } from '../scripts/analytics';
+  const el = document.querySelector<HTMLElement>('[data-view-item]');
+  if (el) track('view_item', JSON.parse(el.dataset.viewItem!));
+</script>

@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import BuyButtons from '../components/BuyButtons.astro';
+import Disclaimer from '../components/disclaimer/Disclaimer.astro';
+import { COPY } from '../content/copy';
+const m = COPY.meta.pages.home;
+const h = COPY.home;
+---
+<Base title={m.title} description={m.description} path="/">
+  <section class="hero">
+    <p class="eyebrow">{h.eyebrow}</p>
+    <h1>{h.h1}</h1>
+    <p class="lede">{h.lede}</p>
+    <BuyButtons />
+    <p class="muted small">{h.priceNote}</p>
+  </section>
+
+  <section aria-labelledby="story">
+    <h2 id="story">{h.storyHeading}</h2>
+    <ol class="timeline">
+      {h.story.map((s) => (
+        <li>
+          <span class="year">{s.year}</span>
+          <h3>{s.heading}</h3>
+          <p>{s.body}</p>
+        </li>
+      ))}
+    </ol>
+    <p><a href="/story">{COPY.story.h1}</a> · <a href="/the-claim">{COPY.cta.seeClaim}</a></p>
+  </section>
+
+  <section aria-labelledby="what">
+    <h2 id="what">{h.whatHeading}</h2>
+    <ul class="checklist prose">{h.what.map((w) => <li>{w}</li>)}</ul>
+    <p><a href="/how-it-works">{COPY.nav.howItWorks}</a> · <a href="/faq">{COPY.cta.readFaq}</a></p>
+  </section>
+
+  <Disclaimer />
+</Base>

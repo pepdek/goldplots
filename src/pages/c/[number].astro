@@ -1,0 +1,57 @@
+---
+// Shareable certificate page. Always noindex. The recipient's name and message
+// show only with the private key from the email (?k=...), because sequential
+// numbers would otherwise let anyone browse every recipient.
+import Base from '../../layouts/Base.astro';
+import ClaimMap from '../../components/ClaimMap.astro';
+import Disclaimer from '../../components/disclaimer/Disclaimer.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { COPY, fill } from '../../content/copy';
+import { formatCertNumber } from '../../config/site';
+import { getOrderByNumber } from '../../lib/db';
+import { verifyShareKey } from '../../lib/signing';
+import { formatLongDate, issuedDate } from '../../lib/dates';
+import { signingSecret, type AppEnv } from '../../lib/env';
+
+export const prerender = false;
+
+const env = cfEnv as unknown as AppEnv;
+const n = Number(Astro.params.number);
+const order = Number.isInteger(n) && n > 0 ? await getOrderByNumber(env.DB, n) : null;
+const active = !!order && order.status === 'paid';
+if (!active) Astro.response.status = 404;
+const showPrivate = active && (await verifyShareKey(signingSecret(env), n, Astro.url.searchParams.get('k')));
+const num = formatCertNumber(n);
+const meta = COPY.meta.pages.certificate;
+const c = COPY.certificatePage;
+---
+{!active || !order ? (
+<Base title={COPY.meta.pages.notFound.title} description={COPY.meta.pages.notFound.description} path={`/c/${Astro.params.number}`} noindex>
+  <h1>{COPY.notFound.h1}</h1>
+  <p class="lede">{order ? c.inactive : COPY.notFound.body}</p>
+  <p><a class="btn" href="/">{COPY.notFound.home}</a></p>
+</Base>
+) : (
+<Base title={fill(meta.title, { number: num })} description={meta.description} path={`/c/${n}`} noindex ogImage="/og/certificate.png">
+  <article class="cert" aria-labelledby="cert-title">
+    <p class="eyebrow">{COPY.meta.siteName}</p>
+    <h1 id="cert-title">{c.h1}</h1>
+    <p class="number">{fill(c.numberLabel, { number: num })}</p>
+    {showPrivate ? (
+      <>
+        <p class="muted">{c.presentedTo}</p>
+        <p class="name">{order.recipient_name}</p>
+        {order.message && <blockquote>“{order.message}”</blockquote>}
+      </>
+    ) : (
+      <p class="small muted">{c.privateNote}</p>
+    )}
+    <p class="small muted">{fill(c.issued, { date: formatLongDate(issuedDate(order.created_at)) })}</p>
+  </article>
+
+  <h2>{c.mapHeading}</h2>
+  <ClaimMap marker={n} />
+  <p><a href="/story">{COPY.story.h1}</a> · <a href="/how-it-works">{c.learnMore}</a></p>
+  <Disclaimer />
+</Base>
+)}

@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { COPY } from '../../content/copy';
+const m = COPY.meta.pages.waitlistThanks;
+---
+<Base title={m.title} description={m.description} path="/waitlist/thanks" noindex>
+  <h1>{COPY.waitlist.thanksHeading}</h1>
+  <p class="lede">{COPY.waitlist.thanksBody}</p>
+  <p><a href="/">{COPY.notFound.home}</a></p>
+</Base>
+<script>
+  import { track } from '../../scripts/analytics';
+  // Count each signup once per tab, even if the page is refreshed.
+  try {
+    if (!sessionStorage.getItem('gp_waitlist_tracked')) {
+      track('waitlist_signup');
+      sessionStorage.setItem('gp_waitlist_tracked', '1');
+    }
+  } catch {
+    track('waitlist_signup');
+  }
+</script>

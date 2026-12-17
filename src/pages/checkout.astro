@@ -1,0 +1,204 @@
+---
+// Checkout form (prerendered). When SALES_OPEN is false there is no form at all,
+// and /api/checkout refuses requests, so no checkout is reachable.
+import Base from '../layouts/Base.astro';
+import Disclaimer from '../components/disclaimer/Disclaimer.astro';
+import { COPY, fill } from '../content/copy';
+import { FLAGS, PAYDIRT, PRICES, CURRENCY, MESSAGE_MAX, NAME_MAX, formatPrice } from '../config/site';
+const m = COPY.meta.pages.checkout;
+const c = COPY.checkout;
+const paydirtLive = FLAGS.PAYDIRT_ENABLED && PAYDIRT.priceCents != null;
+const analytics = { currency: CURRENCY.toUpperCase(), prices: { digital: PRICES.digital / 100, print: PRICES.print / 100 }, names: COPY.stripe.productName };
+---
+<Base title={m.title} description={m.description} path="/checkout" noindex>
+  {!FLAGS.SALES_OPEN ? (
+    <>
+      <h1>{c.closedHeading}</h1>
+      <p class="lede">{c.closedBody}</p>
+      <p><a class="btn" href="/waitlist">{COPY.cta.waitlist}</a></p>
+      <Disclaimer />
+    </>
+  ) : (
+    <>
+      <h1>{c.h1}</h1>
+      <p class="notice" data-cancelled hidden>{c.cancelled}</p>
+      <div class="notice notice--warn" role="alert" tabindex="-1" data-form-error data-generic={COPY.errors.generic} hidden></div>
+
+      <form method="post" action="/api/checkout" novalidate data-checkout data-analytics={JSON.stringify(analytics)} data-fathers-day-message={c.fathersDayMessage}>
+        <fieldset>
+          <legend>{c.editionLegend}</legend>
+          <div class="radio"><input type="radio" id="ed-digital" name="edition" value="digital" checked /><label for="ed-digital">{COPY.cta.buyDigital}</label></div>
+          <div class="radio"><input type="radio" id="ed-print" name="edition" value="print" /><label for="ed-print">{COPY.cta.buyPrint}</label></div>
+          <p class="error" data-error-for="edition" hidden></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>{c.recipientLegend}</legend>
+          <div class="field">
+            <label for="recipient_name">{c.recipientName}</label>
+            <input type="text" id="recipient_name" name="recipient_name" required maxlength={NAME_MAX} autocomplete="off" aria-describedby="recipient_name-hint recipient_name-error" />
+            <p class="hint" id="recipient_name-hint">{c.recipientNameHint}</p>
+            <p class="error" id="recipient_name-error" data-error-for="recipient_name" hidden></p>
+          </div>
+          <div class="field">
+            <label for="occasion">{c.occasion}</label>
+            <select id="occasion" name="occasion">
+              <option value="none">{c.occasionNone}</option>
+              <option value="fathers_day">{c.occasionFathersDay}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="message">{c.message}</label>
+            <textarea id="message" name="message" maxlength={MESSAGE_MAX} aria-describedby="message-hint message-error"></textarea>
+            <p class="hint" id="message-hint">{c.messageHint} <span data-count aria-live="polite"></span></p>
+            <p class="error" id="message-error" data-error-for="message" hidden></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{c.giftLegend}</legend>
+          <div class="check"><input type="checkbox" id="gift" name="gift" aria-controls="gift-fields" /><label for="gift">{c.giftToggle}</label></div>
+          <div id="gift-fields" hidden>
+            <div class="field">
+              <label for="recipient_email">{c.recipientEmail}</label>
+              <input type="email" id="recipient_email" name="recipient_email" autocomplete="off" aria-describedby="recipient_email-error" />
+              <p class="error" id="recipient_email-error" data-error-for="recipient_email" hidden></p>
+            </div>
+            <div class="field">
+              <label for="delivery_date">{c.deliveryDate}</label>
+              <input type="date" id="delivery_date" name="delivery_date" aria-describedby="delivery_date-hint delivery_date-error" />
+              <p class="hint" id="delivery_date-hint">{c.deliveryDateHint}</p>
+              <p class="error" id="delivery_date-error" data-error-for="delivery_date" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{c.dispatchesLegend}</legend>
+          <div class="check"><input type="checkbox" id="dispatches" name="dispatches" /><label for="dispatches">{c.dispatches}</label></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{c.paydirtLegend}</legend>
+          {paydirtLive ? (
+            <>
+              <p class="small">{c.paydirtDescription}</p>
+              <div class="check"><input type="checkbox" id="paydirt" name="paydirt" /><label for="paydirt">{fill(c.paydirtAdd, { price: formatPrice(PAYDIRT.priceCents!) })}</label></div>
+              <p class="error" data-error-for="paydirt" hidden></p>
+            </>
+          ) : (
+            <>
+              <p class="small">{c.paydirtComingSoon}</p>
+              <div class="check"><input type="checkbox" id="paydirt_waitlist" name="paydirt_waitlist" /><label for="paydirt_waitlist">{c.paydirtWaitlist}</label></div>
+            </>
+          )}
+        </fieldset>
+
+        <Disclaimer variant="full" headingLevel={2} />
+        <p class="small">{c.refundNote} <a href="/refunds">{COPY.footer.refunds}</a> · <a href="/terms">{COPY.footer.terms}</a></p>
+
+        <button type="submit" class="btn" data-submit data-busy-label={c.submitting}>{c.submit}</button>
+        <p class="hint">{c.stripeNote}</p>
+      </form>
+    </>
+  )}
+</Base>
+<script>
+  import { track } from '../scripts/analytics';
+  import { nextFathersDay, todayPacific } from '../lib/dates';
+
+  const form = document.querySelector<HTMLFormElement>('[data-checkout]');
+  if (form) {
+    const params = new URLSearchParams(location.search);
+    const $ = <T,>(s: string) => form.querySelector(s) as unknown as T;
+    const today = todayPacific();
+    const fdMessage = form.dataset.fathersDayMessage!;
+    const gift = $<HTMLInputElement>('#gift');
+    const giftFields = document.getElementById('gift-fields')!;
+    const date = $<HTMLInputElement>('#delivery_date');
+    const message = $<HTMLTextAreaElement>('#message');
+    const occasion = $<HTMLSelectElement>('#occasion');
+    const count = $<HTMLElement>('[data-count]');
+
+    date.min = today;
+    const max = new Date(`${today}T00:00:00Z`);
+    max.setUTCDate(max.getUTCDate() + 365);
+    date.max = max.toISOString().slice(0, 10);
+    if (!date.value) date.value = today;
+
+    const syncGift = () => (giftFields.hidden = !gift.checked);
+    gift.addEventListener('change', syncGift);
+    const updateCount = () => (count.textContent = `${message.value.length}/${message.maxLength}`);
+    message.addEventListener('input', updateCount);
+
+    const applyOccasion = () => {
+      if (occasion.value === 'fathers_day') {
+        if (!message.value.trim()) message.value = fdMessage;
+        date.value = nextFathersDay(today);
+      } else {
+        if (message.value === fdMessage) message.value = '';
+        date.value = today;
+      }
+      updateCount();
+    };
+    occasion.addEventListener('change', applyOccasion);
+
+    const edition = params.get('edition');
+    if (edition === 'print' || edition === 'digital') $<HTMLInputElement>(`#ed-${edition}`).checked = true;
+    if (params.get('gift') === '1') gift.checked = true;
+    if (params.get('occasion') === 'fathers_day') {
+      occasion.value = 'fathers_day';
+      applyOccasion();
+    }
+    if (params.get('cancelled') === '1') document.querySelector<HTMLElement>('[data-cancelled]')!.hidden = false;
+    syncGift();
+    updateCount();
+
+    const formError = document.querySelector<HTMLElement>('[data-form-error]')!;
+    const clearErrors = () => {
+      formError.hidden = true;
+      form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((e) => (e.hidden = true));
+      form.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid'));
+    };
+
+    const submit = $<HTMLButtonElement>('[data-submit]');
+    const idle = submit.textContent!;
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      clearErrors();
+      submit.disabled = true;
+      submit.textContent = submit.dataset.busyLabel!;
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const data = (await res.json()) as { url?: string; errors?: Record<string, string> };
+        if (res.ok && data.url) {
+          const a = JSON.parse(form.dataset.analytics!);
+          const ed = (new FormData(form).get('edition') as 'digital' | 'print') ?? 'digital';
+          track('begin_checkout', { currency: a.currency, value: a.prices[ed], items: [{ item_id: `certificate-${ed}`, item_name: a.names[ed], price: a.prices[ed], quantity: 1 }] });
+          location.assign(data.url);
+          return;
+        }
+        let first: HTMLElement | null = null;
+        for (const [field, msg] of Object.entries<string>(data.errors ?? {})) {
+          const slot = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+          const input = form.querySelector<HTMLElement>(`[name="${field}"]`);
+          if (slot) { slot.textContent = msg; slot.hidden = false; }
+          if (input) { input.setAttribute('aria-invalid', 'true'); first ??= input; }
+          if (field === 'form' || !slot) { formError.textContent = msg; formError.hidden = false; }
+        }
+        if (giftHasErrors(data.errors)) { gift.checked = true; syncGift(); }
+        (first ?? formError).focus?.();
+      } catch {
+        formError.textContent = formError.dataset.generic ?? '';
+        formError.hidden = false;
+      } finally {
+        submit.disabled = false;
+        submit.textContent = idle;
+      }
+    });
+
+    function giftHasErrors(errors: Record<string, string> | undefined) {
+      return !!errors && ('recipient_email' in errors || 'delivery_date' in errors);
+    }
+  }
+</script>
