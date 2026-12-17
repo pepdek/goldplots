@@ -1,0 +1,118 @@
+// Checks the BUILT site (dist/client). Runs as the last step of `npm run build`.
+import { describe, it, expect } from 'vitest';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { parse, type HTMLElement } from 'node-html-parser';
+import { findBanned } from '../../src/lib/banned';
+import { DISCLAIMER } from '../../src/components/disclaimer/text';
+import { FLAGS } from '../../src/config/site';
+import { files } from '../helpers/fixtures';
+
+const DIST = join(import.meta.dirname, '../../dist/client');
+const pages = files(DIST, ['.html']);
+const load = (rel: string) => parse(readFileSync(join(DIST, rel), 'utf8'));
+const squash = (s: string) => s.replace(/\s+/g, ' ').trim();
+const decode = (s: string) =>
+  s.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ');
+
+/** All customer-visible text: text nodes, titles, meta content, alt/aria/title/placeholder/value attributes. */
+function visibleText(root: HTMLElement): string {
+  const clone = parse(root.toString());
+  clone.querySelectorAll('script, style, [data-disclaimer]').forEach((n) => n.remove());
+  const attrs = clone
+    .querySelectorAll('[alt], [aria-label], [title], [placeholder], [value], meta[content], [data-marker-label], [data-outline-label], [data-unavailable], [data-busy-label], [data-generic], [data-fathers-day-message], [data-fd-template]')
+    .flatMap((n) => ['alt', 'aria-label', 'title', 'placeholder', 'value', 'content', 'data-marker-label', 'data-outline-label', 'data-unavailable', 'data-busy-label', 'data-generic', 'data-fathers-day-message', 'data-fd-template'].map((a) => n.getAttribute(a) ?? ''));
+  return decode([clone.text, ...attrs].join(' \n '));
+}
+
+describe('built site', () => {
+  it('was built', () => {
+    expect(existsSync(DIST), 'dist/client missing: run astro build first').toBe(true);
+    expect(pages.length).toBeGreaterThan(10);
+  });
+
+  it('has no banned terms outside the Disclaimer component', () => {
+    const problems = pages.flatMap((f) =>
+      findBanned(visibleText(load(relative(DIST, f)))).map((m) => `${relative(DIST, f)}: "${m.found}" … ${m.context}`),
+    );
+    expect(problems, problems.join('\n')).toEqual([]);
+  });
+
+  for (const page of ['certificate.html', 'checkout.html', 'faq.html']) {
+    it(`shows the required disclaimer verbatim on ${page}`, () => {
+      const d = load(page).querySelectorAll('[data-disclaimer]').map((n) => squash(decode(n.text)));
+      expect(d.some((t) => t.includes(DISCLAIMER))).toBe(true);
+    });
+  }
+
+  it('FAQ answers the three plain questions', () => {
+    const pairs = load('faq.html')
+      .querySelectorAll('[data-disclaimer] .plain-answers > div')
+      .map((d) => `${squash(decode(d.querySelector('dt')!.text))} ${squash(decode(d.querySelector('dd')!.text))}`);
+    expect(pairs).toEqual(['Do I own land? No.', 'Do I get gold? No.', 'Can I visit? Not part of this purchase.']);
+  });
+
+  it('states the 60-day refund on the product page and in Terms', () => {
+    expect(squash(load('certificate.html').text)).toMatch(/60-day refund, no questions asked/);
+    expect(squash(load('terms.html').text)).toMatch(/60-day refund, no questions asked/);
+  });
+
+  it('never calls the certificate a "Deed"', () => {
+    for (const f of pages) expect(visibleText(load(relative(DIST, f)))).not.toMatch(/\bdeeds?\b/i);
+  });
+
+  it('has no fake scarcity, countdowns, reviews or "as seen on"', () => {
+    const bad = /(only \d+ left|limited time|hurry|countdown|selling fast|as seen on|testimonial|customer reviews|\d(\.\d)? stars|★)/i;
+    for (const f of pages) expect(visibleText(load(relative(DIST, f))), relative(DIST, f)).not.toMatch(bad);
+  });
+
+  it('every page has a title, description and one h1; images have alt text; form fields have labels', () => {
+    for (const f of pages) {
+      const r = load(relative(DIST, f));
+      const name = relative(DIST, f);
+      expect(r.querySelector('title')?.text.trim(), name).toBeTruthy();
+      expect(r.querySelector('meta[name="description"]')?.getAttribute('content'), name).toBeTruthy();
+      expect(r.querySelectorAll('h1').length, name).toBe(1);
+      expect(r.querySelector('html')?.getAttribute('lang'), name).toBe('en');
+      for (const img of r.querySelectorAll('img')) expect(img.hasAttribute('alt'), name).toBe(true);
+      for (const input of r.querySelectorAll('input:not([type="hidden"]), select, textarea')) {
+        const id = input.getAttribute('id');
+        expect(id && r.querySelector(`label[for="${id}"]`), `${name}: field ${input.getAttribute('name')} needs a label`).toBeTruthy();
+      }
+    }
+  });
+
+  it('respects SALES_OPEN', () => {
+    const anyCheckoutLink = pages.some((f) => load(relative(DIST, f)).querySelectorAll('a[href^="/checkout"]').length > 0);
+    const checkoutForm = load('checkout.html').querySelector('form[data-checkout]');
+    if (FLAGS.SALES_OPEN) {
+      expect(checkoutForm).toBeTruthy();
+      expect(anyCheckoutLink).toBe(true);
+    } else {
+      expect(checkoutForm, 'checkout form must not exist while SALES_OPEN=false').toBeNull();
+      expect(anyCheckoutLink, 'no page may link to checkout while SALES_OPEN=false').toBe(false);
+      expect(squash(load('index.html').text)).toContain('Join the waitlist');
+    }
+  });
+
+  it('shows Paydirt as "Coming soon" with only a waitlist checkbox while PAYDIRT_ENABLED=false', () => {
+    if (FLAGS.PAYDIRT_ENABLED) return;
+    for (const f of pages) {
+      const name = relative(DIST, f);
+      if (name === 'waitlist.html') continue; // the waitlist's own "tell me when" checkbox
+      expect(load(name).querySelector('input[name="paydirt"]'), name).toBeNull();
+    }
+    expect(squash(load('certificate.html').text)).toContain('Coming soon.');
+  });
+
+  it('consent banner offers Decline exactly as prominently as Accept', () => {
+    for (const f of pages) {
+      const r = load(relative(DIST, f));
+      const banner = r.querySelector('#consent');
+      if (!banner) continue;
+      const a = banner.querySelector('[data-consent="accept"]')!;
+      const d = banner.querySelector('[data-consent="decline"]')!;
+      expect(a.getAttribute('class')).toBe(d.getAttribute('class'));
+    }
+  });
+});

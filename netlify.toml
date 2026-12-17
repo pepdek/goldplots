@@ -1,0 +1,9 @@
+# NOTE: GoldPlots is built for Cloudflare Workers (see README). On Netlify only the
+# static pages are served: checkout, webhook, waitlist API, /c/N and /admin do not run.
+# Use Netlify as a static preview only.
+[build]
+  command = "npm run build"
+  publish = "dist/client"
+
+[build.environment]
+  NODE_VERSION = "22"
