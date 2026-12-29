@@ -1,74 +1,186 @@
 ---
-// Product page.
+// Product page (PDP): gallery with live preview, sticky buy box, cart.
 import Base from '../layouts/Base.astro';
-import BuyButtons from '../components/BuyButtons.astro';
-import Certificate from '../components/Certificate.astro';
-import TrustStrip from '../components/TrustStrip.astro';
+import ProductMedia from '../components/ProductMedia.astro';
 import OccasionList from '../components/OccasionList.astro';
+import Icon from '../components/Icon.astro';
 import Disclaimer from '../components/disclaimer/Disclaimer.astro';
 import { COPY, fill } from '../content/copy';
-import { PRICES, CURRENCY, FLAGS, PAYDIRT, formatPrice } from '../config/site';
+import { PRICES, CURRENCY, FLAGS, PAYDIRT, MESSAGE_MAX, NAME_MAX, formatPrice } from '../config/site';
+import { OCCASIONS, DEDICATIONS } from '../lib/occasions';
+
 const m = COPY.meta.pages.product;
 const p = COPY.product;
+const c = COPY.checkout;
 const cmp = COPY.compare;
 const paydirtLive = FLAGS.PAYDIRT_ENABLED && PAYDIRT.priceCents != null;
+const presets = OCCASIONS.map((o) => ({ id: o.id, message: o.message, dedication: o.dedication, date: o.date, gift: o.gift }));
+const pdpConfig = {
+  prices: { digital: PRICES.digital, print: PRICES.print },
+  currency: CURRENCY.toUpperCase(),
+  presets,
+  labels: { add: COPY.pdp.addToCart, adding: COPY.pdp.adding, update: COPY.pdp.updateItem, added: COPY.pdp.added, updated: COPY.pdp.updated, full: COPY.cart.full, generic: COPY.errors.generic, printNote: p.editions.print.price },
+};
+const viewItem = {
+  currency: CURRENCY.toUpperCase(),
+  value: PRICES.digital / 100,
+  items: [
+    { item_id: 'certificate-digital', item_name: COPY.stripe.productName.digital, price: PRICES.digital / 100 },
+    { item_id: 'certificate-print', item_name: COPY.stripe.productName.print, price: PRICES.print / 100 },
+  ],
+};
 ---
 <Base title={m.title} description={m.description} path="/certificate" stickyBuy>
-  <h1>{p.h1}</h1>
-  <p class="lede">{p.lede}</p>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">{COPY.nav.home}</a> / <span aria-current="page">{p.h1}</span></nav>
+  <div class="pdp">
+    <ProductMedia preview={FLAGS.SALES_OPEN} />
 
-  <Certificate sample name={COPY.sample.name} message={COPY.sample.message} date={COPY.sample.date} />
-  <p class="small muted" style="text-align:center">{COPY.sample.note}</p>
+    <div class="buybox">
+      <h1>{p.h1}</h1>
+      <p class="price-line" data-price>{formatPrice(PRICES.digital)}</p>
+      <p class="price-note" data-price-note>{p.editions.digital.body}</p>
 
-  <h2>{p.editionsHeading}</h2>
-  <div class="cards cards--2">
-    {(['digital', 'print'] as const).map((e) => (
-      <div class="card">
-        <h3>{p.editions[e].name}</h3>
-        <p class="price">{p.editions[e].price}</p>
-        <p>{p.editions[e].body}</p>
+      <form data-pdp={FLAGS.SALES_OPEN ? JSON.stringify(pdpConfig) : undefined} novalidate>
+        <fieldset class="option">
+          <legend>{c.editionLegend}</legend>
+          <div class="pills">
+            {(['digital', 'print'] as const).map((e, i) => (
+              <label class="pill"><input type="radio" name="edition" value={e} checked={i === 0} data-note={p.editions[e].body} data-price={formatPrice(PRICES[e])} /><span>{p.editions[e].name}, {p.editions[e].price}</span></label>
+            ))}
+          </div>
+          <p class="error" data-error-for="edition" hidden></p>
+        </fieldset>
+
+        {FLAGS.SALES_OPEN ? (
+          <div class="personalize">
+            <h2>{COPY.pdp.personalizeHeading}</h2>
+            <div class="field">
+              <label for="occasion">{c.occasion}</label>
+              <select id="occasion" name="occasion">
+                <option value="none">{c.occasionNone}</option>
+                {OCCASIONS.map((o) => <option value={o.id}>{o.name}</option>)}
+              </select>
+            </div>
+            <fieldset class="option">
+              <legend>{c.dedicationLegend}</legend>
+              <div class="pills">
+                {DEDICATIONS.map((d, i) => (
+                  <label class="pill"><input type="radio" name="dedication" value={d} checked={i === 0} /><span>{COPY.dedications[d]}</span></label>
+                ))}
+              </div>
+              <p class="error" data-error-for="dedication" hidden></p>
+            </fieldset>
+            <div class="field">
+              <label for="recipient_name">{c.recipientName}</label>
+              <input type="text" id="recipient_name" name="recipient_name" required maxlength={NAME_MAX} autocomplete="off" aria-describedby="recipient_name-hint recipient_name-error" />
+              <p class="hint" id="recipient_name-hint">{c.recipientNameHint}</p>
+              <p class="error" id="recipient_name-error" data-error-for="recipient_name" hidden></p>
+            </div>
+            <div class="field">
+              <label for="message">{c.message}</label>
+              <textarea id="message" name="message" maxlength={MESSAGE_MAX} aria-describedby="message-hint message-error"></textarea>
+              <p class="hint" id="message-hint">{c.messageHint} <span data-count aria-live="polite"></span></p>
+              <p class="error" id="message-error" data-error-for="message" hidden></p>
+            </div>
+            <div class="field">
+              <label for="commemorated_date">{c.commemoratedDate}</label>
+              <input type="date" id="commemorated_date" name="commemorated_date" min="1900-01-01" aria-describedby="commemorated_date-hint commemorated_date-error" />
+              <p class="hint" id="commemorated_date-hint">{c.commemoratedDateHint}</p>
+              <p class="error" id="commemorated_date-error" data-error-for="commemorated_date" hidden></p>
+            </div>
+            <div class="check"><input type="checkbox" id="gift" name="gift" aria-controls="gift-fields" /><label for="gift">{c.giftToggle}</label></div>
+            <div id="gift-fields" class="inline-fields" hidden>
+              <div class="field">
+                <label for="recipient_email">{c.recipientEmail}</label>
+                <input type="email" id="recipient_email" name="recipient_email" autocomplete="off" aria-describedby="recipient_email-error" />
+                <p class="error" id="recipient_email-error" data-error-for="recipient_email" hidden></p>
+              </div>
+              <div class="field">
+                <label for="delivery_date">{c.deliveryDate}</label>
+                <input type="date" id="delivery_date" name="delivery_date" aria-describedby="delivery_date-hint delivery_date-error" />
+                <p class="hint" id="delivery_date-hint">{c.deliveryDateHint}</p>
+                <p class="error" id="delivery_date-error" data-error-for="delivery_date" hidden></p>
+              </div>
+            </div>
+            <fieldset class="option">
+              <legend>{c.paydirtLegend}</legend>
+              {paydirtLive ? (
+                <div class="check"><input type="checkbox" id="paydirt" name="paydirt" /><label for="paydirt">{fill(c.paydirtAdd, { price: formatPrice(PAYDIRT.priceCents!) })}</label></div>
+              ) : (
+                <>
+                  <p class="small muted" style="margin-bottom:.5rem">{c.paydirtComingSoon}</p>
+                  <div class="check"><input type="checkbox" id="paydirt_waitlist" name="paydirt_waitlist" /><label for="paydirt_waitlist">{c.paydirtWaitlist}</label></div>
+                </>
+              )}
+              <p class="error" data-error-for="paydirt" hidden></p>
+            </fieldset>
+            <div class="notice notice--warn" role="alert" tabindex="-1" data-form-error hidden></div>
+            <button type="submit" class="btn btn--block" data-add>{COPY.pdp.addToCart}</button>
+            <p class="toast" role="status" aria-live="polite" data-toast></p>
+          </div>
+        ) : (
+          <div class="personalize">
+            <p class="muted">{COPY.cta.salesClosedNote}</p>
+            <a class="btn btn--block" href="/waitlist">{COPY.cta.waitlist}</a>
+          </div>
+        )}
+      </form>
+
+      <ul class="buy-assurance">
+        <li><Icon name="lock" />{COPY.pdp.assurance[0]}</li>
+        <li><Icon name="refund" />{COPY.pdp.assurance[1]}</li>
+        <li><Icon name="mail" />{COPY.pdp.assurance[2]}</li>
+      </ul>
+
+      <div class="accordions">
+        <details>
+          <summary>{COPY.pdp.accordions.details}</summary>
+          <div class="acc-body"><ul>{COPY.home.what.map((w) => <li>{w}</li>)}</ul><p><strong>{p.paydirtHeading}:</strong> {paydirtLive ? COPY.checkout.paydirtDescription : p.paydirtComingSoon}</p></div>
+        </details>
+        <details>
+          <summary>{COPY.pdp.accordions.delivery}</summary>
+          <div class="acc-body"><ul>{COPY.pdp.delivery.map((d) => <li>{d}</li>)}</ul></div>
+        </details>
+        <details>
+          <summary>{COPY.pdp.accordions.refunds}</summary>
+          <div class="acc-body"><p>{p.refund} <a href="/refunds">{COPY.footer.refunds}</a></p></div>
+        </details>
+        <details open>
+          <summary>{COPY.pdp.accordions.fine}</summary>
+          <div class="acc-body"><Disclaimer variant="compact" headingLevel={3} /></div>
+        </details>
       </div>
-    ))}
-  </div>
-  <BuyButtons />
-  <TrustStrip />
-
-  <h2>{cmp.heading}</h2>
-  <div class="table-wrap compare">
-    <table>
-      <thead><tr><th scope="col">{cmp.feature}</th><th scope="col">{p.editions.digital.name}</th><th scope="col">{p.editions.print.name}</th></tr></thead>
-      <tbody>
-        {cmp.rows.map((r) => (
-          <tr><th scope="row" style="font-weight:400;background:#fff">{r.label}</th><td>{r.digital ? cmp.yes : cmp.no}</td><td>{r.print ? cmp.yes : cmp.no}</td></tr>
-        ))}
-        <tr><th scope="row" style="background:#fff">{cmp.price}</th><td><strong>{p.editions.digital.price}</strong></td><td><strong>{p.editions.print.price}</strong></td></tr>
-      </tbody>
-    </table>
+    </div>
   </div>
 
-  <h2>{p.includesHeading}</h2>
-  <ul class="checklist prose">{COPY.home.what.map((w) => <li>{w}</li>)}</ul>
+  <section class="section" aria-labelledby="compare-h">
+    <h2 id="compare-h">{cmp.heading}</h2>
+    <div class="table-wrap compare">
+      <table>
+        <thead><tr><th scope="col">{cmp.feature}</th><th scope="col">{p.editions.digital.name}</th><th scope="col">{p.editions.print.name}</th></tr></thead>
+        <tbody>
+          {cmp.rows.map((r) => (<tr><th scope="row" style="font-weight:400">{r.label}</th><td>{r.digital ? cmp.yes : cmp.no}</td><td>{r.print ? cmp.yes : cmp.no}</td></tr>))}
+          <tr><th scope="row">{cmp.price}</th><td><strong>{p.editions.digital.price}</strong></td><td><strong>{p.editions.print.price}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-  <h2>{p.refundHeading}</h2>
-  <p class="prose">{p.refund} <a href="/refunds">{COPY.footer.refunds}</a></p>
+  <section aria-labelledby="occ-h">
+    <div class="section-head"><h2 id="occ-h">{COPY.gifts.occasionsHeading}</h2></div>
+    <OccasionList />
+  </section>
 
-  <h2>{COPY.gifts.occasionsHeading}</h2>
-  <OccasionList />
-
-  <h2>{p.paydirtHeading}</h2>
-  {paydirtLive ? <p class="prose">{COPY.checkout.paydirtDescription}</p> : <p>{p.paydirtComingSoon} <a href="/waitlist">{COPY.cta.waitlist}</a></p>}
-
-  <Disclaimer />
-
-  <div class="sticky-buy" slot="after">
-    <p>{fill(COPY.stickyBar.from, { price: formatPrice(PRICES.digital) })}</p>
-    <a class="btn btn--small" href={FLAGS.SALES_OPEN ? '/checkout?edition=digital' : '/waitlist'}>{FLAGS.SALES_OPEN ? COPY.cta.buy : COPY.cta.waitlist}</a>
+  <div class="sticky-buy" slot="after" data-sticky-buy>
+    <p>{p.h1}, <span data-sticky-price>{formatPrice(PRICES.digital)}</span></p>
+    <a class="btn btn--small" href={FLAGS.SALES_OPEN ? '#recipient_name' : '/waitlist'} data-sticky-cta>{FLAGS.SALES_OPEN ? COPY.pdp.personalizeHeading : COPY.cta.waitlist}</a>
   </div>
-
-  <div hidden data-view-item={JSON.stringify({ currency: CURRENCY.toUpperCase(), value: PRICES.digital / 100, items: [{ item_id: 'certificate-digital', item_name: COPY.stripe.productName.digital, price: PRICES.digital / 100 }, { item_id: 'certificate-print', item_name: COPY.stripe.productName.print, price: PRICES.print / 100 }] })}></div>
+  <div hidden data-view-item={JSON.stringify(viewItem)}></div>
 </Base>
 <script>
   import { track } from '../scripts/analytics';
-  const el = document.querySelector<HTMLElement>('[data-view-item]');
-  if (el) track('view_item', JSON.parse(el.dataset.viewItem!));
+  import { initPdp } from '../scripts/pdp';
+  const v = document.querySelector<HTMLElement>('[data-view-item]');
+  if (v) track('view_item', JSON.parse(v.dataset.viewItem!));
+  initPdp();
 </script>

@@ -5,6 +5,7 @@ import { createTestDb } from './helpers/sqlite-d1';
 const order = (i: number, sessionId = `cs_${i}`): NewOrder => ({
   id: `order-${i}-${Math.random()}`,
   sessionId,
+  itemIndex: 0,
   paymentIntent: `pi_${i}`,
   edition: 'digital',
   buyerEmail: `b${i}@example.com`,

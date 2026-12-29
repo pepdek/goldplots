@@ -1,0 +1,54 @@
+---
+// Full cart page (prerendered). When SALES_OPEN is false there is no cart at all.
+import Base from '../layouts/Base.astro';
+import Disclaimer from '../components/disclaimer/Disclaimer.astro';
+import { COPY } from '../content/copy';
+import { FLAGS } from '../config/site';
+const m = COPY.meta.pages.checkout;
+---
+<Base title={m.title} description={m.description} path="/cart" noindex>
+  {!FLAGS.SALES_OPEN ? (
+    <div class="prose">
+      <h1>{COPY.checkout.closedHeading}</h1>
+      <p class="lede">{COPY.checkout.closedBody}</p>
+      <p><a class="btn" href="/waitlist">{COPY.cta.waitlist}</a></p>
+      <Disclaimer />
+    </div>
+  ) : (
+    <div class="cart-page">
+      <h1>{COPY.cart.title}</h1>
+      <p class="notice" data-cancelled hidden>{COPY.cart.cancelled}</p>
+      <div class="pdp" style="padding-top:0">
+        <div>
+          <ul class="cart-lines" data-cart-lines></ul>
+          <p><a href="/certificate">{COPY.cart.continue}</a></p>
+        </div>
+        <div class="buybox" data-cart-foot>
+          <div class="cart-subtotal"><span>{COPY.cart.subtotal}</span><strong data-cart-subtotal></strong></div>
+          <p class="cart-fine">{COPY.cart.fine}</p>
+          <div class="check"><input type="checkbox" id="dispatches" data-dispatches /><label for="dispatches">{COPY.checkout.dispatches}</label></div>
+          <button type="button" class="btn btn--block" data-checkout>{COPY.cart.checkout}</button>
+          <p class="error" role="alert" data-checkout-status></p>
+          <p class="hint">{COPY.checkout.stripeNote}</p>
+          <p class="small">{COPY.checkout.refundNote} <a href="/refunds">{COPY.footer.refunds}</a>. <a href="/terms">{COPY.footer.terms}</a>.</p>
+          <Disclaimer variant="full" headingLevel={2} />
+        </div>
+      </div>
+    </div>
+  )}
+</Base>
+<script>
+  import { checkout, getDispatches, setDispatches } from '../scripts/cart';
+  const btn = document.querySelector<HTMLButtonElement>('[data-checkout]');
+  const status = document.querySelector<HTMLElement>('[data-checkout-status]');
+  const disp = document.querySelector<HTMLInputElement>('[data-dispatches]');
+  if (btn && status) btn.addEventListener('click', () => checkout(btn, status));
+  if (disp) {
+    disp.checked = getDispatches();
+    disp.addEventListener('change', () => setDispatches(disp.checked));
+  }
+  if (new URLSearchParams(location.search).get('cancelled') === '1') {
+    const n = document.querySelector<HTMLElement>('[data-cancelled]');
+    if (n) n.hidden = false;
+  }
+</script>

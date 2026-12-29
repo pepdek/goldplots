@@ -15,6 +15,7 @@ export interface SqlDb {
 export interface OrderRow {
   id: string;
   stripe_session_id: string;
+  item_index: number;
   stripe_payment_intent: string | null;
   certificate_number: number;
   edition: 'digital' | 'print';
@@ -45,6 +46,7 @@ export interface OrderRow {
 export interface NewOrder {
   id: string;
   sessionId: string;
+  itemIndex: number;
   paymentIntent: string | null;
   edition: 'digital' | 'print';
   buyerEmail: string;
@@ -65,40 +67,59 @@ export interface NewOrder {
 }
 
 /**
- * Idempotently create the order for a Stripe Checkout Session and assign the next
- * certificate number. Both statements run in one D1 batch (a single transaction):
- * the counter only advances when the order row is inserted, so numbers are
- * sequential with no gaps, and a replayed webhook changes nothing.
+ * Idempotently create one certificate (one cart item of a Stripe Checkout Session)
+ * and assign the next certificate number. Both statements run in one D1 batch
+ * (a single transaction): the counter only advances when the row is inserted, so
+ * numbers are sequential with no gaps, and a replayed webhook changes nothing.
  */
 export async function claimCertificate(db: SqlDb, o: NewOrder): Promise<{ order: OrderRow; created: boolean }> {
-  const notExists = 'NOT EXISTS (SELECT 1 FROM orders WHERE stripe_session_id = ?)';
+  const notExists = 'NOT EXISTS (SELECT 1 FROM orders WHERE stripe_session_id = ? AND item_index = ?)';
   const [bump, insert] = await db.batch([
-    db.prepare(`UPDATE certificate_counter SET last_number = last_number + 1 WHERE id = 1 AND ${notExists}`).bind(o.sessionId),
+    db.prepare(`UPDATE certificate_counter SET last_number = last_number + 1 WHERE id = 1 AND ${notExists}`).bind(o.sessionId, o.itemIndex),
     db
       .prepare(
-        `INSERT INTO orders (id, stripe_session_id, stripe_payment_intent, certificate_number, edition, buyer_email,
+        `INSERT INTO orders (id, stripe_session_id, item_index, stripe_payment_intent, certificate_number, edition, buyer_email,
           recipient_name, message, occasion, dedication, commemorated_date, recipient_email, delivery_date, dispatches_opt_in,
           paydirt, paydirt_waitlist, amount_total, currency, shipping_json, status, created_at)
-         SELECT ?, ?, ?, last_number, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?
+         SELECT ?, ?, ?, ?, last_number, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?
          FROM certificate_counter WHERE id = 1 AND ${notExists}`,
       )
       .bind(
-        o.id, o.sessionId, o.paymentIntent, o.edition, o.buyerEmail, o.recipientName, o.message, o.occasion,
+        o.id, o.sessionId, o.itemIndex, o.paymentIntent, o.edition, o.buyerEmail, o.recipientName, o.message, o.occasion,
         o.dedication, o.commemoratedDate, o.recipientEmail, o.deliveryDate, o.dispatches ? 1 : 0, o.paydirt ? 1 : 0, o.paydirtWaitlist ? 1 : 0,
-        o.amountTotal, o.currency, o.shippingJson, o.createdAt, o.sessionId,
+        o.amountTotal, o.currency, o.shippingJson, o.createdAt, o.sessionId, o.itemIndex,
       ),
   ]);
   if (bump.meta.changes !== insert.meta.changes) {
     // Cannot happen inside one transaction; fail loudly if it ever does.
     throw new Error('Certificate counter and order insert diverged');
   }
-  const order = await getOrderBySession(db, o.sessionId);
+  const order = await db
+    .prepare('SELECT * FROM orders WHERE stripe_session_id = ? AND item_index = ?')
+    .bind(o.sessionId, o.itemIndex)
+    .first<OrderRow>();
   if (!order) throw new Error('Order missing after claim');
   return { order, created: insert.meta.changes === 1 };
 }
 
-export function getOrderBySession(db: SqlDb, sessionId: string) {
-  return db.prepare('SELECT * FROM orders WHERE stripe_session_id = ?').bind(sessionId).first<OrderRow>();
+/** All certificates bought in one checkout, in cart order. */
+export async function getOrdersBySession(db: SqlDb, sessionId: string): Promise<OrderRow[]> {
+  const { results } = await db.prepare('SELECT * FROM orders WHERE stripe_session_id = ? ORDER BY item_index').bind(sessionId).all<OrderRow>();
+  return results;
+}
+
+export async function markEmailSentForSession(db: SqlDb, sessionId: string, at: string) {
+  await db.prepare('UPDATE orders SET email_sent_at = ? WHERE stripe_session_id = ?').bind(at, sessionId).run();
+}
+
+// ---------- Carts (frozen at checkout, read by the webhook) ----------
+
+export async function createCart(db: SqlDb, id: string, itemsJson: string, dispatches: boolean, at: string) {
+  await db.prepare('INSERT INTO carts (id, items_json, dispatches_opt_in, created_at) VALUES (?, ?, ?, ?)').bind(id, itemsJson, dispatches ? 1 : 0, at).run();
+}
+
+export function getCart(db: SqlDb, id: string) {
+  return db.prepare('SELECT * FROM carts WHERE id = ?').bind(id).first<{ id: string; items_json: string; dispatches_opt_in: number; created_at: string }>();
 }
 
 export function getOrderByNumber(db: SqlDb, n: number) {

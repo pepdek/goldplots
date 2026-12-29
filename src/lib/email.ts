@@ -26,19 +26,19 @@ export const DISCLAIMER_TEXT_START = '-- Disclaimer --';
 
 function layout(bodyHtml: string, preheader: string, holder?: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(COPY.meta.siteName)}</title></head>
-<body style="margin:0;padding:0;background:#faf6ee;color:#1d1b16;font-family:Georgia,'Times New Roman',serif;">
+<body style="margin:0;padding:0;background:#ffffff;color:#16241f;font-family:Georgia,'Times New Roman',serif;">
 <div style="display:none;max-height:0;overflow:hidden;">${esc(preheader)}</div>
 <div style="max-width:560px;margin:0 auto;padding:32px 24px;">
-<p style="font-family:Arial,sans-serif;letter-spacing:.2em;font-size:12px;color:#6b5310;margin:0 0 24px;">${esc(COPY.pdf.brand)}</p>
+<p style="font-family:Arial,sans-serif;letter-spacing:.2em;font-size:12px;color:#1e3a33;margin:0 0 24px;">${esc(COPY.pdf.brand)}</p>
 ${bodyHtml}
-<div ${DISCLAIMER_HTML_ATTR} style="margin-top:32px;padding:16px;border:1px solid #d8ccb0;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#4a463d;">${esc(disclaimerText(holder))}</div>
-<p style="font-family:Arial,sans-serif;font-size:12px;color:#4a463d;margin-top:24px;">${esc(COPY.email.footer)}</p>
+<div ${DISCLAIMER_HTML_ATTR} style="margin-top:32px;padding:16px;border:1px solid #d5ddd8;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#4a5a55;">${esc(disclaimerText(holder))}</div>
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#4a5a55;margin-top:24px;">${esc(COPY.email.footer)}</p>
 </div></body></html>`;
 }
 
 const p = (s: string) => `<p style="font-size:16px;line-height:1.6;margin:0 0 14px;">${esc(s)}</p>`;
 const btn = (href: string, label: string) =>
-  `<p style="margin:20px 0;"><a href="${esc(href)}" style="display:inline-block;background:#1d1b16;color:#faf6ee;text-decoration:none;padding:12px 20px;font-family:Arial,sans-serif;font-size:15px;">${esc(label)}</a></p>`;
+  `<p style="margin:20px 0;"><a href="${esc(href)}" style="display:inline-block;background:#1e3a33;color:#ffffff;text-decoration:none;padding:12px 20px;font-family:Arial,sans-serif;font-size:15px;">${esc(label)}</a></p>`;
 
 function textWithDisclaimer(lines: string[], holder?: string): string {
   return [...lines, '', COPY.email.footer, '', DISCLAIMER_TEXT_START, disclaimerText(holder)].join('\n');
@@ -49,43 +49,57 @@ export interface Links {
   share: string;
 }
 
-export function confirmationEmail(order: OrderRow, links: Links, holder?: string): EmailMessage {
-  const number = formatCertNumber(order.certificate_number);
-  const edition = order.edition === 'print' ? COPY.product.editions.print.name : COPY.product.editions.digital.name;
-  const lines: string[] = [
-    COPY.email.greeting,
-    fill(COPY.email.numberLine, { number }),
-    fill(COPY.email.recipientLine, { name: order.recipient_name }),
-    fill(COPY.email.editionLine, { edition }),
-  ];
-  const html: string[] = [p(COPY.email.greeting), p(lines[1]), p(lines[2]), p(lines[3])];
+/** One confirmation per checkout, listing every certificate in it. */
+export function confirmationEmail(orders: OrderRow[], linksByNumber: Map<number, Links>, holder?: string): EmailMessage {
+  if (!orders.length) throw new Error('confirmationEmail needs at least one certificate');
+  const first = orders[0];
+  const html: string[] = [p(COPY.email.greeting)];
+  const lines: string[] = [COPY.email.greeting];
 
-  html.push(btn(links.download, COPY.email.downloadCta), p(COPY.email.downloadNote));
-  lines.push('', `${COPY.email.downloadCta}: ${links.download}`, COPY.email.downloadNote);
-  html.push(btn(links.share, COPY.email.shareCta), p(COPY.email.shareNote));
-  lines.push('', `${COPY.email.shareCta}: ${links.share}`, COPY.email.shareNote);
-
-  if (order.recipient_email && order.delivery_date) {
-    const msg = order.delivery_sent_at
-      ? fill(COPY.email.giftSentNow, { email: order.recipient_email })
-      : fill(COPY.email.giftScheduled, { email: order.recipient_email, date: formatLongDate(order.delivery_date) });
-    html.push(p(msg));
-    lines.push('', msg);
+  for (const order of orders) {
+    const number = formatCertNumber(order.certificate_number);
+    const links = linksByNumber.get(order.certificate_number);
+    if (!links) throw new Error(`Missing links for certificate ${order.certificate_number}`);
+    const edition = order.edition === 'print' ? COPY.product.editions.print.name : COPY.product.editions.digital.name;
+    const head = [
+      fill(COPY.email.numberLine, { number }),
+      fill(COPY.email.recipientLine, { name: order.recipient_name }),
+      fill(COPY.email.editionLine, { edition }),
+    ];
+    html.push('<div style="border-top:1px solid #d5ddd8;margin-top:20px;padding-top:16px;">', ...head.map(p));
+    lines.push('', '----', ...head);
+    html.push(btn(links.download, COPY.email.downloadCta), btn(links.share, COPY.email.shareCta));
+    lines.push(`${COPY.email.downloadCta}: ${links.download}`, `${COPY.email.shareCta}: ${links.share}`);
+    if (order.recipient_email && order.delivery_date) {
+      const msg = order.delivery_sent_at
+        ? fill(COPY.email.giftSentNow, { email: order.recipient_email })
+        : fill(COPY.email.giftScheduled, { email: order.recipient_email, date: formatLongDate(order.delivery_date) });
+      html.push(p(msg));
+      lines.push(msg);
+    }
+    html.push('</div>');
   }
-  if (order.edition === 'print') {
+
+  html.push(p(COPY.email.downloadNote), p(COPY.email.shareNote));
+  lines.push('', COPY.email.downloadNote, COPY.email.shareNote);
+  if (orders.some((o) => o.edition === 'print')) {
     html.push(p(COPY.email.printNote));
     lines.push('', COPY.email.printNote);
   }
-  if (order.dispatches_opt_in) {
+  if (orders.some((o) => o.dispatches_opt_in)) {
     html.push(p(COPY.email.dispatchesNote));
     lines.push('', COPY.email.dispatchesNote);
   }
   html.push(p(COPY.email.refundNote), p(COPY.email.signoff));
   lines.push('', COPY.email.refundNote, '', COPY.email.signoff);
 
+  const subject =
+    orders.length === 1
+      ? fill(COPY.email.confirmationSubject, { number: formatCertNumber(first.certificate_number) })
+      : fill(COPY.email.confirmationSubjectMany, { count: orders.length });
   return {
-    to: order.buyer_email,
-    subject: fill(COPY.email.confirmationSubject, { number }),
+    to: first.buyer_email,
+    subject,
     html: layout(html.join('\n'), COPY.email.confirmationPreheader, holder),
     text: textWithDisclaimer(lines, holder),
   };
@@ -96,7 +110,7 @@ export function giftEmail(order: OrderRow, links: Links, holder?: string): Email
   const lines = [COPY.email.giftIntro, fill(COPY.email.numberLine, { number })];
   const html = [p(COPY.email.giftIntro), p(lines[1])];
   if (order.message) {
-    html.push(p(COPY.email.giftMessageLabel), `<blockquote style="font-size:18px;font-style:italic;margin:0 0 16px;padding-left:16px;border-left:3px solid #8a6a12;">${esc(order.message)}</blockquote>`);
+    html.push(p(COPY.email.giftMessageLabel), `<blockquote style="font-size:18px;font-style:italic;margin:0 0 16px;padding-left:16px;border-left:3px solid #b08a2e;">${esc(order.message)}</blockquote>`);
     lines.push('', COPY.email.giftMessageLabel, `"${order.message}"`);
   }
   html.push(btn(links.download, COPY.email.downloadCta), p(COPY.email.downloadNote), btn(links.share, COPY.email.shareCta), p(COPY.email.signoff));

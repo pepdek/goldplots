@@ -46,7 +46,7 @@ describe('required disclaimer', () => {
   it('is in the confirmation email (HTML and text) and the gift email', () => {
     const holder = 'Example Placer Holdings Ltd.';
     const d = disclaimerText(holder);
-    const c = confirmationEmail(sampleOrder, links, holder);
+    const c = confirmationEmail([sampleOrder], new Map([[sampleOrder.certificate_number, links]]), holder);
     expect(decode(c.html)).toContain(d);
     expect(c.text).toContain(d);
     const g = giftEmail(sampleOrder, links, holder);

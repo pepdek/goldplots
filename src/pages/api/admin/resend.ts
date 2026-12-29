@@ -14,8 +14,8 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   const safeBack = back.startsWith('/admin') ? back : '/admin';
   const sep = safeBack.includes('?') ? '&' : '?';
   try {
-    const order = await resendConfirmation(makeDeps(env), id);
-    return redirect(`${safeBack}${sep}msg=${encodeURIComponent(`Resent confirmation for #${order.certificate_number}`)}`, 303);
+    const orders = await resendConfirmation(makeDeps(env), id);
+    return redirect(`${safeBack}${sep}msg=${encodeURIComponent(`Resent confirmation for #${orders.map((o) => o.certificate_number).join(', #')}`)}`, 303);
   } catch (e) {
     console.error('[admin:resend]', e);
     return redirect(`${safeBack}${sep}msg=${encodeURIComponent(`Resend failed: ${(e as Error).message}`)}`, 303);

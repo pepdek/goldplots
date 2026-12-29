@@ -69,8 +69,8 @@ describe('no banned terms outside the Disclaimer component', () => {
 
   it('rendered emails (excluding the disclaimer block)', () => {
     for (const [name, m] of [
-      ['confirmation', confirmationEmail(sampleOrder, links)],
-      ['confirmation-sent', confirmationEmail({ ...sampleOrder, delivery_sent_at: '2027-06-20' }, links)],
+      ['confirmation', confirmationEmail([sampleOrder], new Map([[42, links]]))],
+      ['confirmation-many', confirmationEmail([sampleOrder, { ...sampleOrder, certificate_number: 43, delivery_sent_at: '2027-06-20' }], new Map([[42, links], [43, links]]))],
       ['gift', giftEmail(sampleOrder, links)],
     ] as const) {
       const e = emailWithoutDisclaimer(m);
@@ -89,8 +89,8 @@ describe('no banned terms outside the Disclaimer component', () => {
 
   it('Stripe Checkout line items (custom_text is the disclaimer)', () => {
     const p = checkoutParams(
-      { edition: 'print', recipientName: 'Sam', message: '', occasion: 'none', dedication: 'presented', commemoratedDate: '', gift: false, recipientEmail: '', deliveryDate: '', dispatches: false, paydirt: false, paydirtWaitlist: false },
-      { siteUrl: 'https://goldplots.test', shippingRateId: 'shr_1' },
+      [{ edition: 'print', recipientName: 'Sam', message: '', occasion: 'none', dedication: 'presented', commemoratedDate: '', gift: false, recipientEmail: '', deliveryDate: '', dispatches: false, paydirt: false, paydirtWaitlist: false }],
+      { siteUrl: 'https://goldplots.test', cartId: 'cart_1', shippingRateId: 'shr_1' },
     );
     const { custom_text, ...rest } = p;
     expect((custom_text?.submit as { message?: string } | undefined)?.message).toBe(DISCLAIMER);

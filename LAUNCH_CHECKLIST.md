@@ -29,6 +29,8 @@ Keep `SALES_OPEN=false` until every box is ticked.
 ## 4. End-to-end test (Stripe test mode, deployed site, SALES_OPEN=true on a preview)
 
 - [ ] Digital purchase → certificate 000001 → email arrives → PDF downloads → disclaimer on PDF and email.
+- [ ] Cart with three certificates (one print, one gift, one "In memory of") → three sequential numbers, one confirmation email listing all three, shipping collected once.
+- [ ] Edit and remove lines in the cart drawer; a banned word in a message is refused at "Add to cart".
 - [ ] Resend the webhook from the Stripe dashboard → no second email, no new number.
 - [ ] Print purchase → shipping collected → shows `awaiting_provider` in /admin.
 - [ ] Gift with today's date → recipient email arrives. Gift with a future date → arrives on that date (or trigger the cron manually).

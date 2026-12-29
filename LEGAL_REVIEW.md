@@ -84,7 +84,7 @@ Prices are in US dollars. Shipping for the print edition and any applicable taxe
 
 #### Delivery
 
-Digital certificates are delivered by email with a download link, usually within minutes of payment. Gifts with a delivery date are emailed to the recipient on that date.
+Digital certificates are delivered by email with a download link when payment completes. Gifts with a delivery date are emailed to the recipient on that date.
 
 Print certificates are produced and shipped by our print partner. [PRINT PROVIDER AND DELIVERY TIMES]
 
@@ -200,7 +200,75 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.meta.pages.find.description` | Look up a commemorative certificate by its number. |
 | `COPY.meta.pages.occasion.title` | {name} gift — GoldPlots |
 | `COPY.meta.pages.occasion.description` | {lede} |
+| `COPY.announcement` | 60-day refunds, no questions asked. |
+| `COPY.header.menu` | Menu |
+| `COPY.header.cart` | Cart |
+| `COPY.header.close` | Close |
+| `COPY.cart.title` | Your cart |
+| `COPY.cart.empty` | Your cart is empty. |
+| `COPY.cart.emptyCta` | Shop the certificate |
+| `COPY.cart.itemFor` | For {name} |
+| `COPY.cart.remove` | Remove |
+| `COPY.cart.edit` | Edit |
+| `COPY.cart.subtotal` | Subtotal |
+| `COPY.cart.fine` | Shipping for the print edition and any taxes are calculated at checkout. |
+| `COPY.cart.checkout` | Check out |
+| `COPY.cart.checkingOut` | Opening secure checkout… |
+| `COPY.cart.viewCart` | View cart |
+| `COPY.cart.continue` | Continue shopping |
+| `COPY.cart.cancelled` | Checkout was cancelled. Nothing was charged, and your cart is saved. |
+| `COPY.cart.full` | Your cart is full. A cart can hold up to 10 certificates. |
+| `COPY.cart.giftLine` | Emailed to {email} on {date} |
+| `COPY.cart.dateLine` | Date: {date} |
+| `COPY.pdp.personalizeHeading` | Personalize |
+| `COPY.pdp.addToCart` | Add to cart |
+| `COPY.pdp.adding` | Adding… |
+| `COPY.pdp.updateItem` | Update certificate |
+| `COPY.pdp.added` | Added to your cart. |
+| `COPY.pdp.updated` | Certificate updated. |
+| `COPY.pdp.previewThumb` | Your preview |
+| `COPY.pdp.previewCaption` | Live preview. It updates as you type; your certificate number is assigned when you pay. |
+| `COPY.pdp.images[0].src` | /images/product/certificate-mist |
+| `COPY.pdp.images[0].alt` | The Commemorative Certificate laid flat, showing the title, number, recipient’s name, date and message. |
+| `COPY.pdp.images[1].src` | /images/product/certificate-spruce |
+| `COPY.pdp.images[1].alt` | The Commemorative Certificate on a dark green linen background. |
+| `COPY.pdp.images[2].src` | /images/product/certificate-detail |
+| `COPY.pdp.images[2].alt` | Close-up of the dedication, recipient’s name, date and message on the certificate. |
+| `COPY.pdp.images[3].src` | /images/product/certificate-phone |
+| `COPY.pdp.images[3].alt` | The digital edition of the certificate open on a phone. |
+| `COPY.pdp.imagesNote` | Images show a sample certificate. Yours carries your recipient’s details and a unique number. |
+| `COPY.pdp.assurance[0]` | Secure checkout by Stripe |
+| `COPY.pdp.assurance[1]` | 60-day refunds, no questions asked |
+| `COPY.pdp.assurance[2]` | Digital delivery by email |
+| `COPY.pdp.accordions.details` | What’s included |
+| `COPY.pdp.accordions.delivery` | Delivery |
+| `COPY.pdp.accordions.refunds` | Refunds |
+| `COPY.pdp.accordions.fine` | The fine print |
+| `COPY.pdp.delivery[0]` | Digital: a PDF certificate, emailed with a download link when payment completes. |
+| `COPY.pdp.delivery[1]` | Print: the same certificate printed and mailed. Shipping cost is shown at checkout. |
+| `COPY.pdp.delivery[2]` | Gifts: add the recipient’s email and a date, and we send it that morning (Pacific time). |
+| `COPY.storefront.heroCta` | Shop the certificate |
+| `COPY.storefront.shopHeading` | The certificate |
+| `COPY.storefront.featuresHeading` | What’s included |
+| `COPY.storefront.features[0].title` | A numbered certificate |
+| `COPY.storefront.features[0].body` | Sequential, starting at 000001, with the recipient’s name, your message and an optional date. |
+| `COPY.storefront.features[1].title` | A marker on the map |
+| `COPY.storefront.features[1].body` | A commemorative marker on a map of the claim area. Illustrative, not a surveyed parcel. |
+| `COPY.storefront.features[2].title` | The story |
+| `COPY.storefront.features[2].body` | From the 1896 discovery on Bonanza Creek to a working claim group on Last Chance Creek today. |
+| `COPY.storefront.features[3].title` | Season dispatches |
+| `COPY.storefront.features[3].body` | Occasional emails while the Claim Holder operates the claims, if you opt in. |
+| `COPY.storefront.viewAll` | View all occasions |
+| `COPY.storefront.personalizeFor` | Personalize for {name} |
+| `COPY.footerCols.shop` | Shop |
+| `COPY.footerCols.help` | Help |
+| `COPY.footerCols.about` | About |
+| `COPY.footerCols.newsHeading` | Hear when sales open |
+| `COPY.footerCols.newsBody` | One email when certificates go on sale. No other use. |
+| `COPY.footerCols.newsSubmit` | Join |
+| `COPY.footerCols.newsEmail` | Email address |
 | `COPY.nav.skip` | Skip to main content |
+| `COPY.nav.shop` | Shop |
 | `COPY.nav.home` | Home |
 | `COPY.nav.howItWorks` | How it works |
 | `COPY.nav.claim` | The claim |
@@ -209,6 +277,7 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.nav.product` | The certificate |
 | `COPY.nav.story` | The story |
 | `COPY.nav.find` | Find a certificate |
+| `COPY.nav.occasions` | Occasions |
 | `COPY.nav.menu` | Menu |
 | `COPY.footer.terms` | Terms of Sale |
 | `COPY.footer.privacy` | Privacy |
@@ -244,7 +313,7 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.home.what[2]` | A story page about the Klondike and the claim group. |
 | `COPY.home.what[3]` | Season dispatches by email while the Claim Holder operates the claims, if you opt in. |
 | `COPY.home.priceNote` | Digital $29. Print $49 plus shipping. 60-day refund, no questions asked. |
-| `COPY.home.occasionsHeading` | Popular occasions |
+| `COPY.home.occasionsHeading` | Shop by occasion |
 | `COPY.home.findLink` | Have a certificate number? Find it. |
 | `COPY.story.h1` | The story |
 | `COPY.story.lede` | Three moments in the Klondike, and where this keepsake fits. |
@@ -291,8 +360,7 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.gifts.points[2]` | You always get a copy of the confirmation and the download link. |
 | `COPY.gifts.points[3]` | The print edition ships to the address you enter at checkout. |
 | `COPY.gifts.occasionsHeading` | Gifts by occasion |
-| `COPY.gifts.lastMinuteHeading` | Last-minute gift? |
-| `COPY.gifts.lastMinuteBody` | The digital edition is emailed within minutes of payment. Print it at home and give it today. |
+| `COPY.gifts.printAtHome` | The digital edition arrives by email after payment, ready to print at home. |
 | `COPY.gifts.scheduledFor` | Or add their email at checkout and we’ll send it on {date}. |
 | `COPY.gifts.fathersDayHeading` | Father’s Day |
 | `COPY.gifts.fathersDayBody` | Pick the Father’s Day preset at checkout. It fills in a message you can edit and sets delivery for Father’s Day morning ({date}). |
@@ -404,7 +472,7 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.trust.label` | Buying with confidence |
 | `COPY.trust.items[0]` | Secure checkout by Stripe |
 | `COPY.trust.items[1]` | 60-day refund, no questions asked |
-| `COPY.trust.items[2]` | PDF emailed within minutes of payment |
+| `COPY.trust.items[2]` | Digital delivery by email |
 | `COPY.compare.heading` | Compare editions |
 | `COPY.compare.feature` | Included |
 | `COPY.compare.yes` | Yes |
@@ -444,7 +512,6 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.checkout.commemoratedDateHint` | Printed on the certificate. A birthday, wedding day, graduation or any day that matters. |
 | `COPY.checkout.previewHeading` | Preview |
 | `COPY.checkout.previewNote` | Updates as you type. Your certificate number is assigned when you pay. |
-| `COPY.checkout.lastMinute` | Last-minute? The digital edition is emailed within minutes, ready to print. |
 | `COPY.checkout.giftLegend` | Gift delivery (optional) |
 | `COPY.checkout.giftToggle` | This is a gift. Email it to the recipient. |
 | `COPY.checkout.recipientEmail` | Recipient’s email |
@@ -505,8 +572,8 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.faq.items[9].a` | Yes. Choose “In memory of” at checkout and the certificate reads that way, with their name, an optional date and your words. |
 | `COPY.faq.items[10].q` | Can I put a date on the certificate? |
 | `COPY.faq.items[10].a` | Yes. Add a date to remember, such as a birthday or wedding day, and it is printed under the name. |
-| `COPY.faq.items[11].q` | I need a gift today. Is that possible? |
-| `COPY.faq.items[11].a` | Yes. The digital edition is emailed within minutes of payment, ready to print at home. |
+| `COPY.faq.items[11].q` | Can I give it today? |
+| `COPY.faq.items[11].a` | Yes. The digital edition is emailed when payment completes, so you can print it at home the same day. |
 | `COPY.faq.items[12].q` | How do I find a certificate later? |
 | `COPY.faq.items[12].a` | Use the “Find a certificate” page with its number, or the link in the email. The name and message show only through the email link. |
 | `COPY.faq.items[13].q` | Is the Paydirt add-on available? |
@@ -528,7 +595,7 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.terms.sections[2].heading` | Prices and taxes |
 | `COPY.terms.sections[2].body[0]` | Prices are in US dollars. Shipping for the print edition and any applicable taxes are shown at checkout before you pay. [COUNSEL TO CONFIRM SALES TAX TREATMENT] |
 | `COPY.terms.sections[3].heading` | Delivery |
-| `COPY.terms.sections[3].body[0]` | Digital certificates are delivered by email with a download link, usually within minutes of payment. Gifts with a delivery date are emailed to the recipient on that date. |
+| `COPY.terms.sections[3].body[0]` | Digital certificates are delivered by email with a download link when payment completes. Gifts with a delivery date are emailed to the recipient on that date. |
 | `COPY.terms.sections[3].body[1]` | Print certificates are produced and shipped by our print partner. [PRINT PROVIDER AND DELIVERY TIMES] |
 | `COPY.terms.sections[4].heading` | Gift messages |
 | `COPY.terms.sections[4].body[0]` | Recipient names and messages must not suggest land, financial gain or a connection to any TV show. We may decline text that does. Names are limited to 60 characters and messages to 280. |
@@ -592,15 +659,16 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.pdf.marker` | Commemorative marker (illustrative, not a surveyed parcel): {url} |
 | `COPY.pdf.issued` | Issued {date} |
 | `COPY.email.confirmationSubject` | Your Commemorative Certificate No. {number} |
+| `COPY.email.confirmationSubjectMany` | Your {count} Commemorative Certificates |
 | `COPY.email.confirmationPreheader` | Your download link is inside. |
 | `COPY.email.greeting` | Thank you for your order. |
 | `COPY.email.numberLine` | Certificate number: {number} |
 | `COPY.email.recipientLine` | Recipient: {name} |
 | `COPY.email.editionLine` | Edition: {edition} |
 | `COPY.email.downloadCta` | Download the certificate (PDF) |
-| `COPY.email.downloadNote` | This link works for 30 days. Reply to this email any time for a fresh one. |
+| `COPY.email.downloadNote` | Download links work for 30 days. Reply to this email any time for fresh ones. |
 | `COPY.email.shareCta` | View the certificate page |
-| `COPY.email.shareNote` | The certificate page shows the commemorative marker. Only people with this link see the recipient’s name and message. |
+| `COPY.email.shareNote` | Each certificate page shows its commemorative marker. Only people with the link see the recipient’s name and message. |
 | `COPY.email.giftScheduled` | We’ll email the certificate to {email} on {date}. |
 | `COPY.email.giftSentNow` | We’ve also emailed the certificate to {email}. |
 | `COPY.email.printNote` | Your print edition will ship to the address you entered at checkout. |
@@ -614,6 +682,7 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.stripe.productName.digital` | Commemorative Certificate — Digital edition |
 | `COPY.stripe.productName.print` | Commemorative Certificate — Print edition |
 | `COPY.stripe.productDescription` | A numbered commemorative novelty certificate. Keepsake only. |
+| `COPY.stripe.itemDescription` | For {name}. A numbered commemorative novelty certificate, keepsake only. |
 | `COPY.stripe.paydirtName` | Paydirt add-on |
 | `COPY.errors.generic` | Something went wrong. Please try again, or contact us if it keeps happening. |
 | `COPY.errors.salesClosed` | Sales are not open yet. |
@@ -630,6 +699,9 @@ Text in `{curly braces}` is filled in at runtime (certificate number, date, emai
 | `COPY.errors.dedicationInvalid` | Please choose the wording above the name. |
 | `COPY.errors.commemoratedDateInvalid` | Please choose a date between 1900 and three years from now. |
 | `COPY.errors.linkExpired` | This download link has expired. Email us for a fresh one. |
+| `COPY.errors.cartEmpty` | Your cart is empty. |
+| `COPY.errors.cartTooLarge` | A cart can hold up to 10 certificates. Please check out and start a new order for more. |
+| `COPY.errors.cartInvalid` | One of the certificates in your cart needs changes. Open it to fix the highlighted fields. |
 | `COPY.notFound.h1` | Page not found |
 | `COPY.notFound.body` | That page doesn’t exist. |
 | `COPY.notFound.home` | Go to the home page |
@@ -642,17 +714,17 @@ Subject: Your Commemorative Certificate No. 000042
 
 ```text
 Thank you for your order.
+
+----
 Certificate number: 000042
 Recipient: Sam Rivera
 Edition: Print
-
 Download the certificate (PDF): https://goldplots.com/api/certificate/42?exp=…&sig=…
-This link works for 30 days. Reply to this email any time for a fresh one.
-
 View the certificate page: https://goldplots.com/c/42?k=…
-The certificate page shows the commemorative marker. Only people with this link see the recipient’s name and message.
-
 We’ll email the certificate to dad@example.com on June 20, 2027.
+
+Download links work for 30 days. Reply to this email any time for fresh ones.
+Each certificate page shows its commemorative marker. Only people with the link see the recipient’s name and message.
 
 Your print edition will ship to the address you entered at checkout.
 
@@ -680,7 +752,7 @@ Their message:
 "Happy Father’s Day."
 
 Download the certificate (PDF): https://goldplots.com/api/certificate/42?exp=…&sig=…
-This link works for 30 days. Reply to this email any time for a fresh one.
+Download links work for 30 days. Reply to this email any time for fresh ones.
 
 View the certificate page: https://goldplots.com/c/42?k=…
 
@@ -708,8 +780,8 @@ This is a commemorative novelty gift. It does not convey any ownership, lease, t
 
 ## 10. Stripe Checkout text
 
-- digital: **Commemorative Certificate — Digital edition** — A numbered commemorative novelty certificate. Keepsake only. — $29
-- print: **Commemorative Certificate — Print edition** — A numbered commemorative novelty certificate. Keepsake only. — $49
+- digital: **Commemorative Certificate — Digital edition** — For Sam Rivera. A numbered commemorative novelty certificate, keepsake only. — $29
+- print: **Commemorative Certificate — Print edition** — For Sam Rivera. A numbered commemorative novelty certificate, keepsake only. — $49
 - Text above the Pay button (custom_text.submit): the required disclaimer, verbatim.
 - Stripe’s own checkout UI text is Stripe’s and is not listed here.
 

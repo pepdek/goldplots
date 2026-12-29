@@ -89,7 +89,7 @@ function generate(): string {
   const fixedLinks = { download: 'https://goldplots.com/api/certificate/42?exp=…&sig=…', share: 'https://goldplots.com/c/42?k=…' };
   void links;
   for (const [title, m] of [
-    ['Confirmation email (print edition, scheduled gift, dispatches opted in)', confirmationEmail(sampleOrder, fixedLinks)],
+    ['Confirmation email (print edition, scheduled gift, dispatches opted in)', confirmationEmail([sampleOrder], new Map([[sampleOrder.certificate_number, fixedLinks]]))],
     ['Gift email to the recipient', giftEmail(sampleOrder, fixedLinks)],
   ] as const) {
     out.push(`### ${title}`, '', `Subject: ${m.subject}`, '', '```text', m.text, '```', '');
@@ -103,8 +103,8 @@ function generate(): string {
   h('## 10. Stripe Checkout text');
   for (const edition of ['digital', 'print'] as const) {
     const p = checkoutParams(
-      { edition, recipientName: 'Sam', message: '', occasion: 'none', dedication: 'presented', commemoratedDate: '', gift: false, recipientEmail: '', deliveryDate: '', dispatches: false, paydirt: false, paydirtWaitlist: false },
-      { siteUrl: 'https://goldplots.com', shippingRateId: 'shr_…' },
+      [{ edition, recipientName: 'Sam Rivera', message: '', occasion: 'none', dedication: 'presented', commemoratedDate: '', gift: false, recipientEmail: '', deliveryDate: '', dispatches: false, paydirt: false, paydirtWaitlist: false }],
+      { siteUrl: 'https://goldplots.com', cartId: 'cart_…', shippingRateId: 'shr_…' },
     );
     const li = p.line_items![0].price_data!;
     out.push(`- ${edition}: **${li.product_data!.name}** — ${li.product_data!.description} — ${formatPrice(li.unit_amount!)}`);

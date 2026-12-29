@@ -1,37 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import BuyButtons from '../components/BuyButtons.astro';
-import TrustStrip from '../components/TrustStrip.astro';
+import ProductCards from '../components/ProductCards.astro';
 import OccasionList from '../components/OccasionList.astro';
 import Disclaimer from '../components/disclaimer/Disclaimer.astro';
-import { COPY, fill } from '../content/copy';
-import { nextFathersDay, todayPacific, formatLongDate } from '../lib/dates';
+import { COPY } from '../content/copy';
 const m = COPY.meta.pages.gifts;
 const g = COPY.gifts;
-// Computed at build time; refreshed in the browser below.
-const fd = formatLongDate(nextFathersDay(todayPacific()));
 ---
-<Base title={m.title} description={m.description} path="/gifts">
-  <h1>{g.h1}</h1>
-  <p class="lede">{g.lede}</p>
-  <ul class="checklist prose">{g.points.map((p) => <li>{p}</li>)}</ul>
-  <BuyButtons />
-  <TrustStrip />
-
-  <h2>{g.occasionsHeading}</h2>
-  <OccasionList />
-
-  <h2>{g.lastMinuteHeading}</h2>
-  <p class="prose">{g.lastMinuteBody}</p>
-
-  <h2>{g.fathersDayHeading}</h2>
-  <p class="prose" data-fd-template={g.fathersDayBody}>{fill(g.fathersDayBody, { date: fd })}</p>
-  <p><a class="btn btn--ghost" href="/gifts/fathers-day">{g.fathersDayCta}</a></p>
-
+<Base title={m.title} description={m.description} path="/gifts" flush>
+  <header class="collection-head">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">{COPY.nav.home}</a> / <span aria-current="page">{COPY.nav.gifts}</span></nav>
+    <h1>{g.h1}</h1>
+    <p class="lede">{g.lede}</p>
+  </header>
+  <section aria-labelledby="occ-h">
+    <h2 id="occ-h" class="visually-hidden">{g.occasionsHeading}</h2>
+    <OccasionList />
+  </section>
+  <section class="section" aria-labelledby="shop-h">
+    <h2 id="shop-h">{COPY.storefront.shopHeading}</h2>
+    <ul class="checklist prose">{g.points.map((p) => <li>{p}</li>)}</ul>
+    <ProductCards />
+  </section>
   <Disclaimer />
 </Base>
-<script>
-  import { nextFathersDay, todayPacific, formatLongDate } from '../lib/dates';
-  const el = document.querySelector<HTMLElement>('[data-fd-template]');
-  if (el) el.textContent = el.dataset.fdTemplate!.replace('{date}', formatLongDate(nextFathersDay(todayPacific())));
-</script>

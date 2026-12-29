@@ -21,6 +21,10 @@
 
 ## Media
 
+- [ ] Regenerate the product images once the Claim Holder name is filled in (the disclaimer on the pictured certificate shows it):
+  `npx tsx scripts/product-images/sample-pdf.ts /tmp/sample.pdf && pdftoppm -png -r 220 -singlefile /tmp/sample.pdf /tmp/sample && python3 scripts/product-images/compose.py /tmp/sample.png public/images/product`
+- [ ] Replace or add to the rendered product images with real photography (a printed certificate, in hand) when the print provider is chosen.
+
 - [ ] Put the supplied photos and video in `public/assets/claim/` and list each in `src/content/claim-media.ts` with alt text. Use only supplied files.
 
 ## Infrastructure

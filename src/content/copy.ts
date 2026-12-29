@@ -71,8 +71,90 @@ export const COPY = {
     },
   },
 
+  announcement: '60-day refunds, no questions asked.',
+
+  header: {
+    menu: 'Menu',
+    cart: 'Cart',
+    close: 'Close',
+  },
+
+  cart: {
+    title: 'Your cart',
+    empty: 'Your cart is empty.',
+    emptyCta: 'Shop the certificate',
+    itemFor: 'For {name}',
+    remove: 'Remove',
+    edit: 'Edit',
+    subtotal: 'Subtotal',
+    fine: 'Shipping for the print edition and any taxes are calculated at checkout.',
+    checkout: 'Check out',
+    checkingOut: 'Opening secure checkout…',
+    viewCart: 'View cart',
+    continue: 'Continue shopping',
+    cancelled: 'Checkout was cancelled. Nothing was charged, and your cart is saved.',
+    full: 'Your cart is full. A cart can hold up to 10 certificates.',
+    giftLine: 'Emailed to {email} on {date}',
+    dateLine: 'Date: {date}',
+  },
+
+  pdp: {
+    personalizeHeading: 'Personalize',
+    addToCart: 'Add to cart',
+    adding: 'Adding…',
+    updateItem: 'Update certificate',
+    added: 'Added to your cart.',
+    updated: 'Certificate updated.',
+    previewThumb: 'Your preview',
+    previewCaption: 'Live preview. It updates as you type; your certificate number is assigned when you pay.',
+    images: [
+      { src: '/images/product/certificate-mist', alt: 'The Commemorative Certificate laid flat, showing the title, number, recipient’s name, date and message.' },
+      { src: '/images/product/certificate-spruce', alt: 'The Commemorative Certificate on a dark green linen background.' },
+      { src: '/images/product/certificate-detail', alt: 'Close-up of the dedication, recipient’s name, date and message on the certificate.' },
+      { src: '/images/product/certificate-phone', alt: 'The digital edition of the certificate open on a phone.' },
+    ],
+    imagesNote: 'Images show a sample certificate. Yours carries your recipient’s details and a unique number.',
+    assurance: ['Secure checkout by Stripe', '60-day refunds, no questions asked', 'Digital delivery by email'],
+    accordions: {
+      details: 'What’s included',
+      delivery: 'Delivery',
+      refunds: 'Refunds',
+      fine: 'The fine print',
+    },
+    delivery: [
+      'Digital: a PDF certificate, emailed with a download link when payment completes.',
+      'Print: the same certificate printed and mailed. Shipping cost is shown at checkout.',
+      'Gifts: add the recipient’s email and a date, and we send it that morning (Pacific time).',
+    ],
+  },
+
+  storefront: {
+    heroCta: 'Shop the certificate',
+    shopHeading: 'The certificate',
+    featuresHeading: 'What’s included',
+    features: [
+      { title: 'A numbered certificate', body: 'Sequential, starting at 000001, with the recipient’s name, your message and an optional date.' },
+      { title: 'A marker on the map', body: 'A commemorative marker on a map of the claim area. Illustrative, not a surveyed parcel.' },
+      { title: 'The story', body: 'From the 1896 discovery on Bonanza Creek to a working claim group on Last Chance Creek today.' },
+      { title: 'Season dispatches', body: 'Occasional emails while the Claim Holder operates the claims, if you opt in.' },
+    ],
+    viewAll: 'View all occasions',
+    personalizeFor: 'Personalize for {name}',
+  },
+
+  footerCols: {
+    shop: 'Shop',
+    help: 'Help',
+    about: 'About',
+    newsHeading: 'Hear when sales open',
+    newsBody: 'One email when certificates go on sale. No other use.',
+    newsSubmit: 'Join',
+    newsEmail: 'Email address',
+  },
+
   nav: {
     skip: 'Skip to main content',
+    shop: 'Shop',
     home: 'Home',
     howItWorks: 'How it works',
     claim: 'The claim',
@@ -81,6 +163,7 @@ export const COPY = {
     product: 'The certificate',
     story: 'The story',
     find: 'Find a certificate',
+    occasions: 'Occasions',
     menu: 'Menu',
   },
 
@@ -135,7 +218,7 @@ export const COPY = {
       'Season dispatches by email while the Claim Holder operates the claims, if you opt in.',
     ],
     priceNote: `Digital ${digital}. Print ${print} plus shipping. ${refundLine}`,
-    occasionsHeading: 'Popular occasions',
+    occasionsHeading: 'Shop by occasion',
     findLink: 'Have a certificate number? Find it.',
   },
 
@@ -192,8 +275,7 @@ export const COPY = {
       'The print edition ships to the address you enter at checkout.',
     ],
     occasionsHeading: 'Gifts by occasion',
-    lastMinuteHeading: 'Last-minute gift?',
-    lastMinuteBody: 'The digital edition is emailed within minutes of payment. Print it at home and give it today.',
+    printAtHome: 'The digital edition arrives by email after payment, ready to print at home.',
     scheduledFor: 'Or add their email at checkout and we’ll send it on {date}.',
     fathersDayHeading: 'Father’s Day',
     fathersDayBody: 'Pick the Father’s Day preset at checkout. It fills in a message you can edit and sets delivery for Father’s Day morning ({date}).',
@@ -252,7 +334,7 @@ export const COPY = {
     items: [
       'Secure checkout by Stripe',
       `${REFUND_DAYS}-day refund, no questions asked`,
-      'PDF emailed within minutes of payment',
+      'Digital delivery by email',
     ],
   },
 
@@ -310,7 +392,6 @@ export const COPY = {
     commemoratedDateHint: 'Printed on the certificate. A birthday, wedding day, graduation or any day that matters.',
     previewHeading: 'Preview',
     previewNote: 'Updates as you type. Your certificate number is assigned when you pay.',
-    lastMinute: 'Last-minute? The digital edition is emailed within minutes, ready to print.',
     giftLegend: 'Gift delivery (optional)',
     giftToggle: 'This is a gift. Email it to the recipient.',
     recipientEmail: 'Recipient’s email',
@@ -366,7 +447,7 @@ export const COPY = {
       { q: 'Is the claim group real?', a: `Yes. It is ${claimLine}, held by ${CLAIM.holderLegalName}. The certificate is a commemorative keepsake about it.` },
       { q: 'Can I give it in memory of someone?', a: 'Yes. Choose “In memory of” at checkout and the certificate reads that way, with their name, an optional date and your words.' },
       { q: 'Can I put a date on the certificate?', a: 'Yes. Add a date to remember, such as a birthday or wedding day, and it is printed under the name.' },
-      { q: 'I need a gift today. Is that possible?', a: 'Yes. The digital edition is emailed within minutes of payment, ready to print at home.' },
+      { q: 'Can I give it today?', a: 'Yes. The digital edition is emailed when payment completes, so you can print it at home the same day.' },
       { q: 'How do I find a certificate later?', a: 'Use the “Find a certificate” page with its number, or the link in the email. The name and message show only through the email link.' },
       { q: 'Is the Paydirt add-on available?', a: 'Not yet. You can join the waitlist for it.' },
       { q: 'Is this connected to a TV show?', a: `No. ${BRAND} is not affiliated with or endorsed by any TV show or network.` },
@@ -388,7 +469,7 @@ export const COPY = {
       ] },
       { heading: 'Prices and taxes', body: ['Prices are in US dollars. Shipping for the print edition and any applicable taxes are shown at checkout before you pay. [COUNSEL TO CONFIRM SALES TAX TREATMENT]'] },
       { heading: 'Delivery', body: [
-        'Digital certificates are delivered by email with a download link, usually within minutes of payment. Gifts with a delivery date are emailed to the recipient on that date.',
+        'Digital certificates are delivered by email with a download link when payment completes. Gifts with a delivery date are emailed to the recipient on that date.',
         'Print certificates are produced and shipped by our print partner. [PRINT PROVIDER AND DELIVERY TIMES]',
       ] },
       { heading: 'Gift messages', body: [`Recipient names and messages must not suggest land, financial gain or a connection to any TV show. We may decline text that does. Names are limited to ${NAME_MAX} characters and messages to ${MESSAGE_MAX}.`] },
@@ -474,15 +555,16 @@ export const COPY = {
 
   email: {
     confirmationSubject: 'Your Commemorative Certificate No. {number}',
+    confirmationSubjectMany: 'Your {count} Commemorative Certificates',
     confirmationPreheader: 'Your download link is inside.',
     greeting: 'Thank you for your order.',
     numberLine: 'Certificate number: {number}',
     recipientLine: 'Recipient: {name}',
     editionLine: 'Edition: {edition}',
     downloadCta: 'Download the certificate (PDF)',
-    downloadNote: `This link works for ${DOWNLOAD_LINK_DAYS} days. Reply to this email any time for a fresh one.`,
+    downloadNote: `Download links work for ${DOWNLOAD_LINK_DAYS} days. Reply to this email any time for fresh ones.`,
     shareCta: 'View the certificate page',
-    shareNote: 'The certificate page shows the commemorative marker. Only people with this link see the recipient’s name and message.',
+    shareNote: 'Each certificate page shows its commemorative marker. Only people with the link see the recipient’s name and message.',
     giftScheduled: 'We’ll email the certificate to {email} on {date}.',
     giftSentNow: 'We’ve also emailed the certificate to {email}.',
     printNote: 'Your print edition will ship to the address you entered at checkout.',
@@ -501,6 +583,7 @@ export const COPY = {
       print: 'Commemorative Certificate — Print edition',
     },
     productDescription: 'A numbered commemorative novelty certificate. Keepsake only.',
+    itemDescription: 'For {name}. A numbered commemorative novelty certificate, keepsake only.',
     paydirtName: 'Paydirt add-on',
   },
 
@@ -520,6 +603,9 @@ export const COPY = {
     dedicationInvalid: 'Please choose the wording above the name.',
     commemoratedDateInvalid: 'Please choose a date between 1900 and three years from now.',
     linkExpired: 'This download link has expired. Email us for a fresh one.',
+    cartEmpty: 'Your cart is empty.',
+    cartTooLarge: 'A cart can hold up to 10 certificates. Please check out and start a new order for more.',
+    cartInvalid: 'One of the certificates in your cart needs changes. Open it to fix the highlighted fields.',
   },
 
   notFound: {

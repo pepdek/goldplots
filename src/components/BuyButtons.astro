@@ -8,8 +8,8 @@ const q = occasion ? `&occasion=${occasion}${gift ? '&gift=1' : ''}` : '';
 ---
 {FLAGS.SALES_OPEN ? (
   <div class="btn-row">
-    <a class="btn" href={`/checkout?edition=digital${q}`}>{COPY.cta.buyDigital}</a>
-    <a class="btn btn--ghost" href={`/checkout?edition=print${q}`}>{COPY.cta.buyPrint}</a>
+    <a class="btn" href={`/certificate?edition=digital${q}`}>{COPY.cta.buyDigital}</a>
+    <a class="btn btn--outline" href={`/certificate?edition=print${q}`}>{COPY.cta.buyPrint}</a>
   </div>
 ) : (
   <>

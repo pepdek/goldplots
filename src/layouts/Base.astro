@@ -1,7 +1,12 @@
 ---
+import '@fontsource/libre-caslon-display/latin-400.css';
+import '@fontsource/libre-caslon-text/latin-400-italic.css';
+import '@fontsource-variable/public-sans/wght.css';
 import '../styles/global.css';
+import Icon from '../components/Icon.astro';
 import { COPY } from '../content/copy';
-import { FLAGS, GA4_ID, SITE_URL } from '../config/site';
+import { FLAGS, GA4_ID, SITE_URL, PRICES, CURRENCY } from '../config/site';
+import displayFont from '@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -9,21 +14,43 @@ interface Props {
   path: string;
   noindex?: boolean;
   ogImage?: string;
-  /** Page shows a sticky mobile buy bar (reserves footer space for it). */
+  /** Page shows a sticky mobile buy bar. */
   stickyBuy?: boolean;
+  /** Content starts flush under the header (no top padding). */
+  flush?: boolean;
 }
-const { title, description, path, noindex = false, ogImage = '/og/default.png', stickyBuy = false } = Astro.props;
-const canonical = `${SITE_URL}${path === '/' ? '' : path}` || SITE_URL;
+const { title, description, path, noindex = false, ogImage = '/og/default.png', stickyBuy = false, flush = false } = Astro.props;
+const canonical = path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`;
 const ogUrl = ogImage.startsWith('http') ? ogImage : `${SITE_URL}${ogImage}`;
 const nav = [
-  { href: '/how-it-works', label: COPY.nav.howItWorks },
-  { href: '/the-claim', label: COPY.nav.claim },
+  { href: '/certificate', label: COPY.nav.shop },
   { href: '/gifts', label: COPY.nav.gifts },
+  { href: '/the-claim', label: COPY.nav.claim },
+  { href: '/story', label: COPY.nav.story },
   { href: '/faq', label: COPY.nav.faq },
 ];
-const current = (href: string) => (path === href ? 'page' : undefined);
-const ctaHref = FLAGS.SALES_OPEN ? '/certificate' : '/waitlist';
-const ctaLabel = FLAGS.SALES_OPEN ? COPY.cta.buy : COPY.cta.waitlist;
+const current = (href: string) => (path === href || (href !== '/' && path.startsWith(`${href}/`)) ? 'page' : undefined);
+const cartConfig = {
+  currency: CURRENCY.toUpperCase(),
+  prices: { digital: PRICES.digital, print: PRICES.print },
+  names: { digital: COPY.product.editions.digital.name, print: COPY.product.editions.print.name },
+  productName: COPY.product.h1,
+  thumb: '/images/product/certificate-mist-800.webp',
+  labels: {
+    itemFor: COPY.cart.itemFor,
+    remove: COPY.cart.remove,
+    edit: COPY.cart.edit,
+    empty: COPY.cart.empty,
+    emptyCta: COPY.cart.emptyCta,
+    giftLine: COPY.cart.giftLine,
+    dateLine: COPY.cart.dateLine,
+    checkingOut: COPY.cart.checkingOut,
+    checkout: COPY.cart.checkout,
+    generic: COPY.errors.generic,
+    cartInvalid: COPY.errors.cartInvalid,
+  },
+  dedications: COPY.dedications,
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -33,6 +60,7 @@ const ctaLabel = FLAGS.SALES_OPEN ? COPY.cta.buy : COPY.cta.waitlist;
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={COPY.meta.siteName} />
     <meta property="og:title" content={title} />
@@ -42,57 +70,151 @@ const ctaLabel = FLAGS.SALES_OPEN ? COPY.cta.buy : COPY.cta.waitlist;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#faf6ee" />
+    <meta name="theme-color" content="#1e3a33" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <slot name="head" />
   </head>
-  <body class:list={[stickyBuy && 'has-sticky-buy']}>
+  <body class:list={[stickyBuy && 'has-sticky-buy']} data-cart-config={FLAGS.SALES_OPEN ? JSON.stringify(cartConfig) : undefined}>
     <a class="skip-link" href="#main">{COPY.nav.skip}</a>
+    <div class="announcement"><p>{COPY.announcement}</p></div>
     <header class="site-header">
-      <div class="wrap">
-        <a class="brand" href="/" aria-label={`${COPY.meta.siteName} — ${COPY.nav.home}`}>Gold<span>Plots</span></a>
-        <nav class="nav" aria-label="Main">
+      <div class="wrap header-row">
+        <button type="button" class="icon-btn menu-toggle" aria-controls="menu-drawer" aria-expanded="false" data-drawer-open="menu-drawer">
+          <Icon name="menu" /><span class="visually-hidden">{COPY.header.menu}</span>
+        </button>
+        <nav class="nav-main" aria-label="Main">
           {nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
-          <a class="btn btn--small" href={ctaHref}>{ctaLabel}</a>
         </nav>
+        <a class="brand" href="/" aria-label={`${COPY.meta.siteName}, ${COPY.nav.home}`}>GoldPlots</a>
+        <div class="header-actions">
+          {FLAGS.SALES_OPEN ? (
+            <a class="icon-btn" href="/cart" data-drawer-open="cart-drawer" aria-controls="cart-drawer">
+              <Icon name="cart" /><span class="visually-hidden">{COPY.header.cart}</span>
+              <span class="cart-count" data-cart-count data-count="0" aria-live="polite">0</span>
+            </a>
+          ) : (
+            <a class="btn btn--small btn--outline" href="/waitlist">{COPY.cta.waitlist}</a>
+          )}
+        </div>
       </div>
     </header>
-    <main id="main" tabindex="-1">
+
+    <div class="drawer drawer--left" id="menu-drawer" data-drawer>
+      <button type="button" class="drawer__scrim" data-drawer-close tabindex="-1" aria-hidden="true"></button>
+      <div class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="menu-drawer-title">
+        <div class="drawer__head">
+          <h2 id="menu-drawer-title" class="visually-hidden">{COPY.header.menu}</h2>
+          <a class="brand" href="/" style="justify-self:start">GoldPlots</a>
+          <button type="button" class="icon-btn" data-drawer-close><Icon name="close" /><span class="visually-hidden">{COPY.header.close}</span></button>
+        </div>
+        <div class="drawer__body">
+          <ul class="menu-list">
+            {nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+            <li><a href="/how-it-works">{COPY.nav.howItWorks}</a></li>
+            <li><a href="/find">{COPY.nav.find}</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    {FLAGS.SALES_OPEN && (
+      <div class="drawer drawer--right" id="cart-drawer" data-drawer>
+        <button type="button" class="drawer__scrim" data-drawer-close tabindex="-1" aria-hidden="true"></button>
+        <div class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+          <div class="drawer__head">
+            <h2 id="cart-drawer-title">{COPY.cart.title}</h2>
+            <button type="button" class="icon-btn" data-drawer-close><Icon name="close" /><span class="visually-hidden">{COPY.header.close}</span></button>
+          </div>
+          <div class="drawer__body">
+            <ul class="cart-lines" data-cart-lines></ul>
+          </div>
+          <div class="drawer__foot" data-cart-foot>
+            <div class="cart-subtotal"><span>{COPY.cart.subtotal}</span><strong data-cart-subtotal></strong></div>
+            <p class="cart-fine">{COPY.cart.fine}</p>
+            <a class="btn btn--block" href="/cart">{COPY.cart.viewCart}</a>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <main id="main" tabindex="-1" class:list={[!flush && 'page']}>
       <div class="wrap">
         <slot />
       </div>
+      <slot name="full" />
     </main>
+
     <footer class="site-footer">
       <div class="wrap">
-        <nav aria-label="Footer">
-          <a href="/certificate">{COPY.nav.product}</a>
-          <a href="/story">{COPY.nav.story}</a>
-          <a href="/find">{COPY.nav.find}</a>
-          <a href="/terms">{COPY.footer.terms}</a>
-          <a href="/privacy">{COPY.footer.privacy}</a>
-          <a href="/refunds">{COPY.footer.refunds}</a>
-          <a href="/contact">{COPY.footer.contact}</a>
-          {GA4_ID && <button type="button" class="linklike" data-consent-open>{COPY.footer.cookieSettings}</button>}
-        </nav>
-        <p>{COPY.footer.note}</p>
-        <p>{COPY.footer.seller}</p>
+        <div class="footer-grid">
+          <nav aria-labelledby="f-shop">
+            <h2 id="f-shop">{COPY.footerCols.shop}</h2>
+            <ul>
+              <li><a href="/certificate">{COPY.nav.product}</a></li>
+              <li><a href="/gifts">{COPY.nav.occasions}</a></li>
+              <li><a href="/find">{COPY.nav.find}</a></li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="f-help">
+            <h2 id="f-help">{COPY.footerCols.help}</h2>
+            <ul>
+              <li><a href="/how-it-works">{COPY.nav.howItWorks}</a></li>
+              <li><a href="/faq">{COPY.nav.faq}</a></li>
+              <li><a href="/refunds">{COPY.footer.refunds}</a></li>
+              <li><a href="/contact">{COPY.footer.contact}</a></li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="f-about">
+            <h2 id="f-about">{COPY.footerCols.about}</h2>
+            <ul>
+              <li><a href="/story">{COPY.nav.story}</a></li>
+              <li><a href="/the-claim">{COPY.nav.claim}</a></li>
+              <li><a href="/terms">{COPY.footer.terms}</a></li>
+              <li><a href="/privacy">{COPY.footer.privacy}</a></li>
+              {GA4_ID && <li><button type="button" class="linklike" data-consent-open>{COPY.footer.cookieSettings}</button></li>}
+            </ul>
+          </nav>
+          {!FLAGS.SALES_OPEN ? (
+            <div class="footer-news">
+              <h2 id="f-news">{COPY.footerCols.newsHeading}</h2>
+              <p>{COPY.footerCols.newsBody}</p>
+              <form method="post" action="/api/waitlist" aria-labelledby="f-news">
+                <label for="footer-email" class="visually-hidden">{COPY.footerCols.newsEmail}</label>
+                <input type="email" id="footer-email" name="email" required autocomplete="email" placeholder={COPY.footerCols.newsEmail} />
+                <button class="btn" type="submit">{COPY.footerCols.newsSubmit}</button>
+              </form>
+            </div>
+          ) : (
+            <div class="footer-news">
+              <h2>{COPY.footer.contact}</h2>
+              <p>{COPY.contact.body}</p>
+            </div>
+          )}
+        </div>
+        <div class="footer-base">
+          <p>{COPY.footer.note}</p>
+          <p>© GoldPlots. {COPY.footer.seller}</p>
+        </div>
       </div>
     </footer>
+
     <slot name="after" />
     {GA4_ID && (
       <div class="consent" id="consent" role="region" aria-label={COPY.consent.label} hidden>
-        <div class="wrap">
-          <p>{COPY.consent.text}</p>
-          <div class="btn-row">
-            <button type="button" class="btn" data-consent="accept">{COPY.consent.accept}</button>
-            <button type="button" class="btn" data-consent="decline">{COPY.consent.decline}</button>
-          </div>
+        <p>{COPY.consent.text}</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn--outline" data-consent="accept">{COPY.consent.accept}</button>
+          <button type="button" class="btn btn--outline" data-consent="decline">{COPY.consent.decline}</button>
         </div>
       </div>
     )}
     <script>
       import { initConsent } from '../scripts/analytics';
+      import { initDrawers } from '../scripts/drawer';
+      import { initCart } from '../scripts/cart';
       initConsent();
+      initDrawers();
+      initCart();
     </script>
   </body>
 </html>

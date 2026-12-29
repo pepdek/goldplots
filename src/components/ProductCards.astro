@@ -1,0 +1,25 @@
+---
+// The two editions as product cards. Optional occasion preset is carried to the product page.
+import { COPY } from '../content/copy';
+interface Props { occasion?: string; gift?: boolean }
+const { occasion, gift = false } = Astro.props;
+const q = occasion ? `&occasion=${occasion}${gift ? '&gift=1' : ''}` : '';
+const cards = [
+  { edition: 'digital', img: '/images/product/certificate-mist', alt: COPY.pdp.images[0].alt },
+  { edition: 'print', img: '/images/product/certificate-spruce', alt: COPY.pdp.images[1].alt },
+] as const;
+---
+<div class="product-grid">
+  {cards.map((cd) => (
+    <a class="product-card" href={`/certificate?edition=${cd.edition}${q}`}>
+      <div class="product-card__media">
+        <picture>
+          <source type="image/webp" srcset={`${cd.img}-800.webp`} />
+          <img src={`${cd.img}-800.jpg`} width="800" height="800" alt={cd.alt} loading="lazy" decoding="async" />
+        </picture>
+      </div>
+      <p class="product-card__title">{COPY.product.h1}, {COPY.product.editions[cd.edition].name}</p>
+      <p class="product-card__price">{COPY.product.editions[cd.edition].price}</p>
+    </a>
+  ))}
+</div>

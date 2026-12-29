@@ -1,55 +1,60 @@
 ---
 import Base from '../layouts/Base.astro';
-import BuyButtons from '../components/BuyButtons.astro';
-import Certificate from '../components/Certificate.astro';
-import TrustStrip from '../components/TrustStrip.astro';
 import OccasionList from '../components/OccasionList.astro';
+import ProductCards from '../components/ProductCards.astro';
 import Disclaimer from '../components/disclaimer/Disclaimer.astro';
 import { COPY } from '../content/copy';
+import { FLAGS } from '../config/site';
 const m = COPY.meta.pages.home;
 const h = COPY.home;
+const s = COPY.storefront;
 ---
-<Base title={m.title} description={m.description} path="/">
+<Base title={m.title} description={m.description} path="/" flush>
   <section class="hero">
-    <p class="eyebrow">{h.eyebrow}</p>
-    <h1>{h.h1}</h1>
-    <p class="lede">{h.lede}</p>
-    <BuyButtons />
-    <p class="muted small">{h.priceNote}</p>
-    <TrustStrip />
+    <div class="hero__copy">
+      <h1>{h.h1}</h1>
+      <p class="lede">{h.lede}</p>
+      <div class="btn-row">
+        <a class="btn" href="/certificate">{s.heroCta}</a>
+        {!FLAGS.SALES_OPEN && <a class="btn btn--outline" href="/waitlist">{COPY.cta.waitlist}</a>}
+      </div>
+      <p class="small muted">{h.priceNote}</p>
+    </div>
+    <div class="hero__media">
+      <picture>
+        <source type="image/webp" srcset="/images/product/certificate-mist-800.webp 800w, /images/product/certificate-mist-1600.webp 1600w" sizes="(min-width: 56rem) 58vw, 100vw" />
+        <img src="/images/product/certificate-mist-800.jpg" srcset="/images/product/certificate-mist-800.jpg 800w, /images/product/certificate-mist-1600.jpg 1600w" sizes="(min-width: 56rem) 58vw, 100vw" width="1600" height="1600" alt={COPY.pdp.images[0].alt} fetchpriority="high" decoding="async" />
+      </picture>
+    </div>
   </section>
 
-  <section aria-labelledby="sample">
-    <h2 id="sample">{COPY.sample.heading}</h2>
-    <Certificate sample name={COPY.sample.name} message={COPY.sample.message} date={COPY.sample.date} />
-    <p class="small muted" style="text-align:center">{COPY.sample.note}</p>
-  </section>
-
-  <section aria-labelledby="story">
-    <h2 id="story">{h.storyHeading}</h2>
-    <ol class="timeline">
-      {h.story.map((s) => (
-        <li>
-          <span class="year">{s.year}</span>
-          <h3>{s.heading}</h3>
-          <p>{s.body}</p>
-        </li>
+  <section class="section" aria-labelledby="story-h">
+    <div class="section-head"><h2 id="story-h">{h.storyHeading}</h2><a href="/story">{COPY.story.h1}</a></div>
+    <ol class="story">
+      {h.story.map((st) => (
+        <li><span class="year">{st.year}</span><h3>{st.heading}</h3><p class="muted">{st.body}</p></li>
       ))}
     </ol>
-    <p><a href="/story">{COPY.story.h1}</a> · <a href="/the-claim">{COPY.cta.seeClaim}</a></p>
   </section>
 
-  <section aria-labelledby="what">
-    <h2 id="what">{h.whatHeading}</h2>
-    <ul class="checklist prose">{h.what.map((w) => <li>{w}</li>)}</ul>
-    <p><a href="/how-it-works">{COPY.nav.howItWorks}</a> · <a href="/faq">{COPY.cta.readFaq}</a></p>
+  <section aria-labelledby="shop-h">
+    <div class="section-head"><h2 id="shop-h">{s.shopHeading}</h2><a href="/certificate">{COPY.nav.product}</a></div>
+    <ProductCards />
   </section>
 
-  <section aria-labelledby="occasions">
-    <h2 id="occasions">{h.occasionsHeading}</h2>
+  <section class="section" aria-labelledby="occ-h">
+    <div class="section-head"><h2 id="occ-h">{h.occasionsHeading}</h2><a href="/gifts">{s.viewAll}</a></div>
     <OccasionList />
-    <p class="small"><a href="/find">{h.findLink}</a></p>
+    <p class="small" style="margin-top:1.5rem"><a href="/find">{h.findLink}</a></p>
   </section>
 
-  <Disclaimer />
+  <div slot="full" class="section section--mist">
+    <div class="wrap">
+      <h2>{s.featuresHeading}</h2>
+      <ul class="features">
+        {s.features.map((f) => (<li><h3>{f.title}</h3><p>{f.body}</p></li>))}
+      </ul>
+      <Disclaimer />
+    </div>
+  </div>
 </Base>

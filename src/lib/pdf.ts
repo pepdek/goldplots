@@ -98,41 +98,48 @@ export async function renderCertificatePdf(d: CertificateData): Promise<Uint8Arr
   const get = (k: TextBlock['kind']) => blocks.find((b) => b.kind === k)?.text ?? '';
   const maxW = W - 160;
 
-  let y = H - 86;
-  const brand = get('brand').split('').join(' ');
-  centered(page, brand, sans, 10, y, gold);
-  y -= 46;
-  centered(page, get('title'), serifBold, 36, y, ink);
-  y -= 28;
-  centered(page, get('number'), sans, 13, y, muted);
-  y -= 44;
-  centered(page, get('label'), serifItalic, 14, y, muted);
-  y -= 40;
+  // Measure the main block, then centre it between the top border and the footer rule.
   const name = get('name');
-  centered(page, name, serifBold, fitSize(name, serifBold, 34, 16, maxW), y, ink);
-  y -= 30;
+  const nameSize = fitSize(name, serifBold, 44, 18, maxW);
   const date = get('date');
-  if (date) {
-    centered(page, date, serifItalic, 13, y + 4, muted);
-    y -= 22;
-  } else {
-    y -= 4;
-  }
-
   const message = get('message');
+  let msgSize = 16;
+  let msgLines: string[] = [];
   if (message) {
     // Shrink (never truncate) so the full message always fits in four lines.
-    let size = 14;
-    let lines = wrap(message, serifItalic, size, maxW - 60);
-    while (lines.length > 4 && size > 9) lines = wrap(message, serifItalic, --size, maxW - 60);
-    for (const line of lines) {
-      centered(page, line, serifItalic, size, y, ink);
-      y -= size + 5;
-    }
-    y -= 8;
+    msgLines = wrap(message, serifItalic, msgSize, maxW - 60);
+    while (msgLines.length > 4 && msgSize > 9) msgLines = wrap(message, serifItalic, --msgSize, maxW - 60);
   }
+  const bodyLines = wrap(get('body'), serif, 12, maxW);
+  const blockHeight =
+    56 + 34 + 56 + 52 + 36 + (date ? 26 : 6) + (message ? msgLines.length * (msgSize + 5) + 8 : 0) + bodyLines.length * 16;
+  const top = H - 70;
+  const bottom = 175;
+  let y = top - Math.max(0, (top - bottom - blockHeight) / 2);
 
-  for (const line of wrap(get('body'), serif, 12, maxW)) {
+  const brand = get('brand').split('').join(' ');
+  centered(page, brand, sans, 10, y, gold);
+  y -= 56;
+  centered(page, get('title'), serifBold, 42, y, ink);
+  y -= 34;
+  centered(page, get('number'), sans, 13, y, muted);
+  y -= 56;
+  centered(page, get('label'), serifItalic, 16, y, muted);
+  y -= 52;
+  centered(page, name, serifBold, nameSize, y, ink);
+  y -= 36;
+  if (date) {
+    centered(page, date, serifItalic, 14, y + 4, muted);
+    y -= 26;
+  } else {
+    y -= 6;
+  }
+  for (const line of msgLines) {
+    centered(page, line, serifItalic, msgSize, y, ink);
+    y -= msgSize + 5;
+  }
+  if (message) y -= 8;
+  for (const line of bodyLines) {
     centered(page, line, serif, 12, y, ink);
     y -= 16;
   }

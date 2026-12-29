@@ -1,0 +1,46 @@
+---
+// Product gallery. The first slide is a live HTML rendering of the certificate
+// (updated by the buy box as the customer types); the rest are product images.
+import Certificate from './Certificate.astro';
+import { COPY } from '../content/copy';
+interface Props { preview?: boolean; name?: string; message?: string; dedication?: string; date?: string | null }
+const { preview = false, name = COPY.sample.name, message = COPY.sample.message, dedication = 'presented', date = COPY.sample.date } = Astro.props;
+const imgs = COPY.pdp.images;
+---
+<div class="media" data-media>
+  <div class="media__main">
+    <div class="media__slide media__slide--preview" data-slide="0">
+      <Certificate preview={preview} sample={!preview} name={name} message={message} dedication={dedication} date={date} />
+    </div>
+    {imgs.map((im, i) => (
+      <div class="media__slide" data-slide={i + 1} hidden>
+        <picture>
+          <source type="image/webp" srcset={`${im.src}-800.webp 800w, ${im.src}-1600.webp 1600w`} sizes="(min-width: 62rem) 55vw, 100vw" />
+          <img src={`${im.src}-800.jpg`} srcset={`${im.src}-800.jpg 800w, ${im.src}-1600.jpg 1600w`} sizes="(min-width: 62rem) 55vw, 100vw" width="1600" height="1600" alt={im.alt} loading="lazy" decoding="async" />
+        </picture>
+      </div>
+    ))}
+  </div>
+  <div class="media__thumbs" role="group" aria-label="Product images">
+    <button type="button" class="media__thumb media__thumb--preview" data-thumb="0" aria-current="true">{preview ? COPY.pdp.previewThumb : COPY.sample.label}</button>
+    {imgs.map((im, i) => (
+      <button type="button" class="media__thumb" data-thumb={i + 1} aria-current="false">
+        <img src={`${im.src}-800.webp`} width="160" height="160" alt="" loading="lazy" decoding="async" />
+        <span class="visually-hidden">{im.alt}</span>
+      </button>
+    ))}
+  </div>
+  <p class="media__caption">{preview ? COPY.pdp.previewCaption : COPY.pdp.imagesNote}</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-media]').forEach((m) => {
+    const slides = m.querySelectorAll<HTMLElement>('[data-slide]');
+    const thumbs = m.querySelectorAll<HTMLButtonElement>('[data-thumb]');
+    const show = (i: string) => {
+      slides.forEach((s) => (s.hidden = s.dataset.slide !== i));
+      thumbs.forEach((t) => t.setAttribute('aria-current', String(t.dataset.thumb === i)));
+    };
+    thumbs.forEach((t) => t.addEventListener('click', () => show(t.dataset.thumb!)));
+    m.addEventListener('gp:show-preview', () => show('0'));
+  });
+</script>

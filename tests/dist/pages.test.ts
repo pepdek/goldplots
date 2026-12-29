@@ -40,7 +40,7 @@ describe('built site', () => {
     expect(problems, problems.join('\n')).toEqual([]);
   });
 
-  for (const page of ['certificate.html', 'checkout.html', 'faq.html']) {
+  for (const page of ['certificate.html', 'cart.html', 'faq.html']) {
     it(`shows the required disclaimer verbatim on ${page}`, () => {
       const d = load(page).querySelectorAll('[data-disclaimer]').map((n) => squash(decode(n.text)));
       expect(d.some((t) => t.includes(DISCLAIMER))).toBe(true);
@@ -79,22 +79,29 @@ describe('built site', () => {
       for (const img of r.querySelectorAll('img')) expect(img.hasAttribute('alt'), name).toBe(true);
       for (const input of r.querySelectorAll('input:not([type="hidden"]), select, textarea')) {
         const id = input.getAttribute('id');
-        expect(id && r.querySelector(`label[for="${id}"]`), `${name}: field ${input.getAttribute('name')} needs a label`).toBeTruthy();
+        const labelled = (id && r.querySelector(`label[for="${id}"]`)) || input.closest('label');
+        expect(labelled, `${name}: field ${input.getAttribute('name')} needs a label`).toBeTruthy();
       }
     }
   });
 
   it('respects SALES_OPEN', () => {
-    const anyCheckoutLink = pages.some((f) => load(relative(DIST, f)).querySelectorAll('a[href^="/checkout"]').length > 0);
-    const checkoutForm = load('checkout.html').querySelector('form[data-checkout]');
+    const all = pages.map((f) => load(relative(DIST, f)));
+    const linksTo = (prefix: string) => all.some((r) => r.querySelectorAll(`a[href^="${prefix}"]`).length > 0);
+    const pdpForm = load('certificate.html').querySelector('form[data-pdp]');
     if (FLAGS.SALES_OPEN) {
-      expect(checkoutForm).toBeTruthy();
-      expect(anyCheckoutLink).toBe(true);
+      expect(pdpForm, 'product page needs the personalization form').toBeTruthy();
+      expect(load('certificate.html').querySelector('[data-add]')).toBeTruthy();
+      expect(load('cart.html').querySelector('[data-checkout]')).toBeTruthy();
+      expect(load('index.html').querySelector('[data-cart-count]')).toBeTruthy();
     } else {
-      expect(checkoutForm, 'checkout form must not exist while SALES_OPEN=false').toBeNull();
-      expect(anyCheckoutLink, 'no page may link to checkout while SALES_OPEN=false').toBe(false);
+      expect(pdpForm, 'no personalization form while SALES_OPEN=false').toBeNull();
+      expect(all.some((r) => r.querySelector('[data-add], [data-checkout], #cart-drawer, [data-cart-count]')), 'no cart or checkout UI while SALES_OPEN=false').toBe(false);
+      expect(linksTo('/cart'), 'no page may link to the cart while SALES_OPEN=false').toBe(false);
       expect(squash(load('index.html').text)).toContain('Join the waitlist');
     }
+    // /checkout is only a redirect to /cart now.
+    expect(load('checkout.html').querySelector('meta[http-equiv="refresh"]')?.getAttribute('content')).toContain(FLAGS.SALES_OPEN ? '/cart' : '/waitlist');
   });
 
   it('shows Paydirt as "Coming soon" with only a waitlist checkbox while PAYDIRT_ENABLED=false', () => {
@@ -102,6 +109,7 @@ describe('built site', () => {
     for (const f of pages) {
       const name = relative(DIST, f);
       if (name === 'waitlist.html') continue; // the waitlist's own "tell me when" checkbox
+      if (name === 'checkout.html') continue;
       expect(load(name).querySelector('input[name="paydirt"]'), name).toBeNull();
     }
     expect(squash(load('certificate.html').text)).toContain('Coming soon.');
